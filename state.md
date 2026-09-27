@@ -36,6 +36,10 @@ Archivo personal de juegos retro recordados, para no olvidarlos. Línea temporal
 - La página recoge cambios externos (p. ej. de Claude) al volver a la pestaña
 - Arranque: ACTA [10] "LUDUS" (ruta fija a `0_draft\LUDUS`; actualizar si el proyecto se mueve)
 
+**Repositorio**
+- Git local en `0_draft\LUDUS`, rama `main`, sin remoto. `.gitignore` excluye `.backups/`, `*.tmp`, `demo/*.d.ts` y `demo/files.zip`
+- `.backups/` sigue en disco como red de seguridad del servidor, fuera del repo
+
 **Verificación**
 - mykl en Firefox: Jugar aquí (DOS y SNES), añadir juego y arrastrar captura, tema CRT
 - Chrome headless + CDP: edición y API del servidor, teclado, cabecera y filtros, temas y fuentes. Sin errores JS
