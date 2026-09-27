@@ -1,0 +1,9 @@
+# local safety copies written by server.mjs (history lives in git)
+.backups/
+
+# temp file used by server.mjs while writing games.js
+*.tmp
+
+# claude.ai runtime typings and the original download of the demo
+demo/*.d.ts
+demo/files.zip

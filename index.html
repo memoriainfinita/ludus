@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="es" data-theme="cga">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUDUS</title>
+<style>
+/* ---------- fonts: local files, credits in fonts/CREDITS.md ---------- */
+@font-face{font-family:"VT323"; src:url(fonts/vt323.ttf) format("truetype"); font-display:swap}
+@font-face{font-family:"IBM CGA"; src:url(fonts/ibm-cga.woff) format("woff"); font-display:swap}
+@font-face{font-family:"IBM VGA"; src:url(fonts/ibm-vga-8x16.woff) format("woff"); font-display:swap}
+@font-face{font-family:"IBM MDA"; src:url(fonts/ibm-mda.woff) format("woff"); font-display:swap}
+@font-face{font-family:"CPC464"; src:url(fonts/cpc464.woff2) format("woff2"); font-display:swap}
+@font-face{font-family:"W95FA"; src:url(fonts/w95fa.woff2) format("woff2"); font-display:swap}
+@font-face{font-family:"Early GameBoy"; src:url(fonts/early-gameboy.ttf) format("truetype"); font-display:swap}
+@font-face{font-family:"Press Start 2P"; src:url(fonts/press-start-2p.ttf) format("truetype"); font-display:swap}
+
+/* ---------- themes: every color, font and effect comes from these tokens ---------- */
+:root{
+  --pixel:"VT323","Courier New",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --title:var(--pixel); --ui:var(--pixel); --name:var(--pixel);
+  --fs-ui:1.15rem; --fs-name:1.6rem; --fs-meta:1.15rem; --fs-tile:1.2rem;
+  --fs-year:1.5rem; --fs-decade:2rem; --fs-ps:1.35rem; --fs-input:calc(var(--fs-ui) * 1.2); --yearw:3.6rem;
+  --radius:0; --glow:none; --img:none; --shadow:none;
+}
+/* bitmap-style fonts only look crisp at whole multiples of their pixel grid, hence the px sizes below */
+/* CGA: DOS blue */
+[data-theme="cga"]{
+  --bg:#0000A8; --panel:#00008A; --ink:#55FFFF; --text:#D6D6D6; --muted:#9A9AE6;
+  --field:#00006E; --hi:#FFFF55; --ok:#55FF55; --rule:#55FFFF;
+  --p0:#FF5555; --p1:#55FF55; --p2:#FFFF55; --p3:#55FFFF; --p4:#FF55FF; --p5:#AAAAFF; --p6:#AAAAAA;
+  --title:"IBM CGA",var(--pixel); --ui:"IBM VGA",var(--pixel); --name:"IBM VGA",var(--pixel);
+  --fs-ui:16px; --fs-meta:16px; --fs-name:16px; --fs-tile:16px; --fs-year:16px; --fs-decade:32px; --fs-ps:16px; --fs-input:16px;
+}
+/* green phosphor */
+[data-theme="verde"]{
+  --bg:#050b06; --panel:#0a160c; --ink:#4dff77; --text:#8dffa4; --muted:#2e9a48;
+  --field:#07120a; --hi:#d2ffdb; --ok:#4dff77; --rule:#1f7a35;
+  --p0:#4dff77; --p1:#8dffa4; --p2:#2ed15a; --p3:#b8ffc8; --p4:#39b85a; --p5:#6fe88f; --p6:#2e9a48;
+  --glow:0 0 5px rgba(77,255,119,.55);
+  --img:grayscale(1) sepia(1) hue-rotate(70deg) saturate(3) brightness(.85);
+}
+/* IBM MDA text: the font of real green and amber monochrome monitors (9x14 grid) */
+[data-theme="verde"],[data-theme="ambar"]{
+  --title:"IBM MDA",var(--pixel); --ui:"IBM MDA",var(--pixel); --name:"IBM MDA",var(--pixel);
+  --fs-ui:14px; --fs-meta:14px; --fs-name:14px; --fs-tile:14px; --fs-year:14px; --fs-decade:28px; --fs-ps:14px; --fs-input:14px;
+}
+/* amber phosphor */
+[data-theme="ambar"]{
+  --bg:#0d0700; --panel:#1a0e00; --ink:#ffb000; --text:#ffc94d; --muted:#a86f00;
+  --field:#140b00; --hi:#fff0c2; --ok:#ffb000; --rule:#7a5000;
+  --p0:#ffb000; --p1:#ffd166; --p2:#e89400; --p3:#ffe3a3; --p4:#c77e00; --p5:#ffc233; --p6:#a86f00;
+  --glow:0 0 5px rgba(255,176,0,.5);
+  --img:grayscale(1) sepia(1) saturate(3) hue-rotate(-8deg) brightness(.9);
+}
+/* CRT: CGA colors on a glass tube */
+[data-theme="crt"]{
+  --bg:#000612; --panel:#030c22; --ink:#55FFFF; --text:#dfe6ff; --muted:#8a92d6;
+  --field:#020a1c; --hi:#FFFF55; --ok:#55FF55; --rule:#2a8fa8;
+  --p0:#FF5555; --p1:#55FF55; --p2:#FFFF55; --p3:#55FFFF; --p4:#FF55FF; --p5:#AAAAFF; --p6:#AAAAAA;
+  --glow:0 0 4px currentColor;
+}
+/* Amstrad CPC boot screen: bright yellow on blue */
+[data-theme="cpc"]{
+  --bg:#000080; --panel:#00006a; --ink:#FFFF00; --text:#FFFF80; --muted:#80C0FF;
+  --field:#000060; --hi:#00FFFF; --ok:#00FF00; --rule:#FFFF00;
+  --p0:#FF4040; --p1:#00FF00; --p2:#FF8000; --p3:#00FFFF; --p4:#FF00FF; --p5:#FFFF00; --p6:#C0C0C0;
+  /* CPC464 is very wide: only titles and game names; controls use the narrower VGA font */
+  --title:"CPC464",var(--pixel); --ui:"IBM VGA",var(--pixel); --name:"CPC464",var(--pixel);
+  --fs-ui:16px; --fs-meta:16px; --fs-name:16px; --fs-tile:16px; --fs-year:16px; --fs-decade:32px; --fs-ps:16px; --fs-input:16px;
+}
+/* Windows 3.1: teal desktop, grey window, navy title bar */
+[data-theme="win31"]{
+  --desk:#008080; --bg:#c0c0c0; --panel:#c0c0c0; --ink:#000080; --text:#000000; --muted:#404040;
+  --field:#ffffff; --hi:#000080; --ok:#008000; --rule:#808080;
+  --p0:#800000; --p1:#008000; --p2:#808000; --p3:#008080; --p4:#800080; --p5:#000080; --p6:#404040;
+  --title:"W95FA",var(--sans); --ui:"W95FA",var(--sans); --name:"W95FA",var(--sans);
+  --fs-ui:16px; --fs-name:16px; --fs-meta:16px; --fs-tile:16px; --fs-year:16px; --fs-decade:32px; --fs-ps:16px; --fs-input:16px;
+}
+/* Super Nintendo (PAL): console grey, purple, colored buttons */
+[data-theme="snes"]{
+  --bg:#d4d4dc; --panel:#ececf2; --ink:#4f43ae; --text:#26262f; --muted:#666677;
+  --field:#f6f6fa; --hi:#d63a3a; --ok:#2f9e44; --rule:#a9a9b8;
+  --p0:#d63a3a; --p1:#2f9e44; --p2:#d9a400; --p3:#3563c9; --p4:#4f43ae; --p5:#8e7cc3; --p6:#555;
+  --title:"Press Start 2P",var(--sans); --ui:var(--sans); --name:var(--sans);
+  --fs-ui:.9rem; --fs-name:1.1rem; --fs-meta:.85rem; --fs-tile:.85rem; --fs-year:1.1rem; --fs-decade:24px; --fs-ps:16px;
+  --radius:6px; --shadow:0 2px 0 #a9a9b8;
+}
+/* Game Boy DMG: four greens */
+[data-theme="gameboy"]{
+  --bg:#9bbc0f; --panel:#8bac0f; --ink:#0f380f; --text:#0f380f; --muted:#306230;
+  --field:#aac81f; --hi:#0f380f; --ok:#0f380f; --rule:#306230;
+  --p0:#0f380f; --p1:#306230; --p2:#0f380f; --p3:#306230; --p4:#0f380f; --p5:#306230; --p6:#306230;
+  --img:grayscale(1) contrast(1.1) sepia(1) hue-rotate(35deg) saturate(2.2) brightness(.95);
+  /* Early GameBoy is caps-only and remaps [ ] > \ : only titles and game names */
+  --title:"Early GameBoy","Press Start 2P",var(--pixel); --name:"Early GameBoy","Press Start 2P",var(--pixel);
+  --fs-name:16px; --fs-tile:16px; --fs-decade:32px;
+}
+[data-theme="gameboy"] .ps{font-family:var(--ui)}
+/* Norton Commander: blue panels, cyan double lines, yellow headers */
+[data-theme="norton"]{
+  --bg:#0000AA; --panel:#0000AA; --ink:#55FFFF; --text:#55FFFF; --muted:#00AAAA;
+  --field:#000000; --hi:#FFFF55; --ok:#FFFF55; --rule:#55FFFF;
+  --p0:#FF5555; --p1:#55FF55; --p2:#FFFF55; --p3:#FFFFFF; --p4:#FF55FF; --p5:#AAAAAA; --p6:#00AAAA;
+  --title:"IBM VGA",var(--pixel); --ui:"IBM VGA",var(--pixel); --name:"IBM VGA",var(--pixel);
+  --fs-ui:16px; --fs-meta:16px; --fs-name:16px; --fs-tile:16px; --fs-year:16px; --fs-decade:32px; --fs-ps:16px; --fs-input:16px;
+}
+/* modern: system font, rounded corners; light and dark palettes */
+[data-modern]{
+  --ui:var(--sans); --name:var(--sans);
+  --fs-ui:.9rem; --fs-name:1.1rem; --fs-meta:.85rem; --fs-tile:.85rem;
+  --radius:8px;
+}
+[data-theme="claro"]{
+  --bg:#f4f3ef; --panel:#ffffff; --ink:#2442b8; --text:#1d1d22; --muted:#6a6a73;
+  --field:#ffffff; --hi:#c2255c; --ok:#2b8a3e; --rule:#d8d5cc;
+  --p0:#c92a2a; --p1:#2b8a3e; --p2:#b35c00; --p3:#0b7285; --p4:#9c36b5; --p5:#3b5bdb; --p6:#666;
+  --shadow:0 1px 3px rgba(0,0,0,.08), 0 4px 14px rgba(0,0,0,.05);
+}
+[data-theme="oscuro"]{
+  --bg:#141519; --panel:#1e2026; --ink:#8aa4ff; --text:#e6e6ea; --muted:#9a9aa8;
+  --field:#1a1c21; --hi:#ff7aa2; --ok:#63d17a; --rule:#34373f;
+  --p0:#ff6b6b; --p1:#63d17a; --p2:#ffa94d; --p3:#3bc9db; --p4:#d57cf0; --p5:#8aa4ff; --p6:#aaa;
+  --shadow:0 1px 3px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--desk, var(--bg))}
+body{margin:0; background:var(--desk, var(--bg)); color:var(--text); font-family:var(--sans); font-size:16px; line-height:1.5}
+main{max-width:56rem; margin:0 auto; padding:1.5rem 16px 4rem}
+a{color:var(--ink)}
+button,input,select,textarea{font:inherit; color:inherit}
+button,.btn{
+  cursor:pointer; background:transparent; color:var(--ink); border:1px solid var(--ink); border-radius:var(--radius);
+  padding:.2rem .7rem; font-family:var(--ui); font-size:var(--fs-ui); line-height:1.3; text-shadow:var(--glow);
+}
+button:hover,.btn:hover{background:var(--ink); color:var(--bg); text-shadow:none}
+button[aria-pressed="true"]{background:var(--ink); color:var(--bg); text-shadow:none}
+button:disabled{opacity:.5; cursor:default}
+:focus-visible{outline:2px solid var(--hi); outline-offset:2px}
+kbd{font-family:var(--ui); font-size:var(--fs-meta); color:var(--muted); border:1px solid var(--rule); border-radius:var(--radius); padding:0 .35em}
+
+/* ---------- CRT overlay: scanlines, vignette, flicker ---------- */
+.fx{display:none}
+[data-theme="crt"] .fx{
+  display:block; position:fixed; inset:0; z-index:50; pointer-events:none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.28) 3px),
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.65) 100%);
+  border-radius:28px / 22px; box-shadow:inset 0 0 90px rgba(0,0,0,.8);
+  animation:flicker 5s infinite steps(1);
+}
+@keyframes flicker{0%,100%{opacity:1} 47%{opacity:.93} 48%{opacity:1} 83%{opacity:.96}}
+[data-theme="crt"] body{text-shadow:0 0 2px rgba(120,200,255,.35)}
+@media (prefers-reduced-motion: reduce){ .fx{animation:none !important} }
+
+/* ---------- sticky toolbar ---------- */
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.top{position:sticky; top:0; z-index:10; background:var(--bg); border-bottom:1px solid var(--rule); margin:0 -16px; padding:.45rem 16px .4rem}
+.row1{display:flex; gap:.5rem; align-items:stretch}
+.prompt-in{
+  flex:1; min-width:0; display:flex; align-items:center; gap:.4rem; cursor:text;
+  background:var(--field); border:2px solid var(--rule); border-radius:var(--radius); padding:0 .6rem;
+}
+.prompt-in:focus-within{border-color:var(--ink)}
+.ps{font-family:var(--title); font-size:var(--fs-ps); color:var(--ink); white-space:nowrap; text-shadow:var(--glow)}
+.mag{display:none; width:1rem; height:1rem; color:var(--muted); flex:none}
+.prompt-in input{
+  flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--text); caret-color:var(--ink);
+  padding:.2rem 0; font-family:var(--ui); font-size:var(--fs-input); text-shadow:var(--glow);
+}
+.prompt-in input::placeholder{color:var(--muted); opacity:.8; text-shadow:none}
+[data-modern] .ps{display:none}
+[data-modern] .mag{display:block}
+.tools{display:flex; gap:.4rem; align-items:stretch}
+.tools .extra{display:flex; gap:.4rem; align-items:stretch}
+.seg{display:flex}
+.seg button{border-radius:0}
+.seg button:first-child{border-radius:var(--radius) 0 0 var(--radius)}
+.seg button:last-child{border-radius:0 var(--radius) var(--radius) 0; border-left:0}
+.tools select{
+  background:var(--field); color:var(--ink); border:1px solid var(--ink); border-radius:var(--radius);
+  font-family:var(--ui); font-size:var(--fs-ui); padding:0 .3rem; cursor:pointer; max-width:9.5rem;
+}
+.ro{align-self:center; font-family:var(--ui); font-size:var(--fs-meta); color:var(--muted); white-space:nowrap}
+#menu-btn{display:none}
+
+.chips{display:flex; flex-wrap:nowrap; gap:.4rem; margin:.45rem 0 0; overflow-x:auto; scrollbar-width:none; padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+#addslot{display:flex}
+.chips > *{flex:none}
+.chips .sep{width:1px; align-self:stretch; background:var(--rule); margin:0 .2rem}
+.chip{white-space:nowrap}
+.chip .dot{display:inline-block; width:.6em; height:.6em; margin-right:.35em; vertical-align:.05em; border-radius:calc(var(--radius) / 3)}
+.chip .n{color:var(--muted)}
+.chip[aria-pressed="true"] .n{color:inherit}
+.chip .k,.tools .k,.result .k{opacity:.55; margin-right:.3em}
+.dec{border-style:dashed}
+
+.result{display:flex; align-items:center; gap:.6rem; margin-top:.45rem; font-family:var(--ui); font-size:var(--fs-meta); color:var(--muted)}
+.result[hidden]{display:none}
+.result span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.result b{color:var(--text); font-weight:inherit}
+.result button{font-size:var(--fs-meta); padding:0 .5rem}
+
+@media (max-width:640px){
+  #menu-btn{display:inline-block}
+  .tools .extra{display:none}
+  .top.menu-open .tools .extra{display:flex; position:absolute; right:16px; top:calc(100% - .2rem); z-index:11; background:var(--panel); border:1px solid var(--rule); border-radius:var(--radius); padding:.5rem; box-shadow:var(--shadow)}
+  .seg .lbl{display:none}
+}
+
+/* message bar */
+.bar{display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; background:var(--hi); color:var(--bg); padding:.4rem .6rem; margin-bottom:.5rem; font-family:var(--ui); font-size:var(--fs-ui); border-radius:var(--radius)}
+.bar[hidden]{display:none}
+.bar span{flex:1; min-width:12rem}
+.bar button{color:var(--bg); border-color:var(--bg); text-shadow:none}
+.bar button:hover{background:var(--bg); color:var(--hi)}
+
+/* ---------- timeline ---------- */
+.tl{margin-top:1.6rem; border-left:2px solid var(--rule); margin-left:var(--yearw)}
+/* decade labels sit right of the rail, joined by a short tick, so wide pixel fonts never cross it */
+.decade{position:relative; font-family:var(--title); font-size:var(--fs-decade); color:var(--hi); margin:1.4rem 0 .5rem 1rem; line-height:1; text-shadow:var(--glow)}
+.decade::before{content:""; position:absolute; left:-1rem; top:50%; width:.7rem; height:2px; background:var(--rule)}
+.decade .dn{font-family:var(--ui); font-size:var(--fs-meta); color:var(--muted); margin-left:.6rem; text-shadow:none}
+.decade:first-child{margin-top:0}
+.year{position:relative; padding:.2rem 0 .8rem 1rem}
+.year-h{
+  position:absolute; left:calc(-1 * var(--yearw)); top:.25rem; width:calc(var(--yearw) - .6rem); text-align:right;
+  font-family:var(--ui); font-size:var(--fs-year); color:var(--ink); line-height:1; text-shadow:var(--glow);
+}
+.year::before{content:""; position:absolute; left:-6px; top:.6rem; width:10px; height:10px; background:var(--ink); border-radius:calc(var(--radius) / 1.5); box-shadow:var(--glow)}
+.game{border-bottom:1px dashed var(--rule)}
+.game:last-child{border-bottom:0}
+.g-btn{
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .8rem; width:100%; text-align:left;
+  border:0; background:transparent; color:var(--text); padding:.35rem .4rem; font-family:var(--ui); border-radius:var(--radius);
+}
+.g-btn:hover,.g-btn:focus-visible{background:var(--panel); color:var(--text)}
+.g-name{font-family:var(--name); font-size:var(--fs-name); color:var(--ink); line-height:1.15}
+[data-modern] .g-name{font-weight:600}
+.g-meta{font-size:var(--fs-meta); color:var(--muted)}
+.g-plat{font-size:var(--fs-meta)}
+.g-play{font-size:var(--fs-meta); color:var(--ok); margin-left:auto}
+
+/* ---------- card ---------- */
+.card{background:var(--panel); border:2px solid var(--rule); border-radius:var(--radius); box-shadow:var(--shadow); padding:1rem; margin:.3rem 0 .8rem}
+.card-top{display:flex; gap:1.2rem; flex-wrap:wrap}
+.cover{width:220px; max-width:100%; height:auto; border:2px solid var(--rule); border-radius:var(--radius); background:var(--field); align-self:flex-start; filter:var(--img)}
+.card-body{flex:1; min-width:14rem}
+.card dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:.1rem .8rem; font-size:.95rem}
+.card dt{color:var(--muted)}
+.card dd{margin:0}
+.note{margin:.7rem 0 0; max-width:65ch}
+.actions{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.9rem}
+.actions a{font-family:var(--ui); font-size:var(--fs-ui); border:1px solid var(--ink); border-radius:var(--radius); padding:.2rem .7rem; text-decoration:none; text-shadow:var(--glow)}
+.actions a:hover{background:var(--ink); color:var(--bg); text-shadow:none}
+.actions .k{opacity:.55; margin-right:.3em}
+.shots{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.8rem}
+.shots img{height:100px; width:auto; border:2px solid var(--rule); border-radius:var(--radius); filter:var(--img)}
+.player{margin-top:.8rem; position:relative; aspect-ratio:4/3; width:100%; background:#000; border:2px solid var(--rule); border-radius:var(--radius); overflow:hidden}
+.player iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+.empty{font-family:var(--ui); font-size:calc(var(--fs-ui) * 1.2); color:var(--muted); padding:1rem 0}
+.under-h{font-family:var(--name); font-size:var(--fs-name); color:var(--ink); margin:.4rem 0 0; line-height:1.1; text-shadow:var(--glow)}
+
+/* ---------- thumbnails ---------- */
+.tiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(132px, 1fr)); gap:.7rem; padding:.2rem 0 .4rem}
+.tile{
+  display:flex; flex-direction:column; padding:0; text-align:left; font-family:var(--ui); overflow:hidden;
+  border:2px solid var(--rule); border-radius:var(--radius); background:var(--panel); color:var(--text); box-shadow:var(--shadow); text-shadow:none;
+}
+.tile:hover,.tile:focus-visible{background:var(--panel); color:var(--text); border-color:var(--hi)}
+.tile[aria-expanded="true"]{border-color:var(--hi); outline:2px solid var(--hi)}
+.tile-img{position:relative; aspect-ratio:4/3; background:var(--field); overflow:hidden; border-bottom:3px solid var(--pc)}
+.tile-img img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:var(--img); transition:filter .2s}
+.tile:hover .tile-img img,.tile:focus-visible .tile-img img{filter:none}
+.tile-ph{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center;
+  padding:.4rem; color:var(--pc); font-family:var(--name); font-size:var(--fs-tile); line-height:1.05; overflow:hidden;
+}
+.tile-name{font-family:var(--name); font-size:var(--fs-tile); color:var(--ink); line-height:1.15; padding:.35rem .45rem 0}
+[data-modern] .tile-name{font-weight:600}
+.tile-plat{font-size:calc(var(--fs-tile) * .85); color:var(--pc); padding:0 .45rem .4rem}
+
+/* ---------- edit form ---------- */
+.form{background:var(--panel); border:2px solid var(--hi); border-radius:var(--radius); padding:1rem; margin:.3rem 0 .8rem}
+.form h2{font-family:var(--title); font-weight:400; font-size:1.6rem; color:var(--ink); margin:0 0 .8rem; line-height:1}
+.form h3{font-family:var(--title); font-weight:400; font-size:1.3rem; color:var(--ink); margin:1rem 0 .4rem}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:.7rem 1rem}
+.full{grid-column:1/-1}
+label{display:block; font-size:.85rem; color:var(--muted); margin-bottom:.15rem}
+.form input,.form textarea{width:100%; background:var(--field); color:var(--text); border:1px solid var(--rule); border-radius:var(--radius); padding:.4rem .5rem}
+.form textarea{min-height:4.5rem; resize:vertical}
+.form-msg{font-size:.9rem; color:var(--hi); margin:.5rem 0 0; min-height:1.4em}
+button.danger{color:var(--hi); border-color:var(--hi)}
+button.danger:hover{background:var(--hi); color:var(--bg)}
+.imgs{display:flex; flex-wrap:wrap; gap:.6rem}
+.imgs figure{margin:0; display:flex; flex-direction:column; gap:.3rem; align-items:flex-start}
+.imgs img{height:90px; width:auto; border:2px solid var(--rule); border-radius:var(--radius)}
+.imgs .tag{font-size:.8rem; color:var(--muted)}
+.drop{
+  display:block; margin-top:.6rem; border:2px dashed var(--rule); border-radius:var(--radius); padding:.8rem; text-align:center;
+  font-family:var(--ui); font-size:var(--fs-ui); color:var(--muted); cursor:pointer;
+}
+.drop.over{border-color:var(--hi); color:var(--hi)}
+.drop input{display:none}
+
+/* ---------- keyboard help ---------- */
+.help{position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:16px}
+.help[hidden]{display:none}
+.help-box{background:var(--panel); color:var(--text); border:2px solid var(--ink); border-radius:var(--radius); box-shadow:var(--shadow); padding:1.2rem 1.4rem; max-width:34rem; width:100%; max-height:90vh; overflow:auto}
+.help-box:focus{outline:none}
+#tl [data-g],.game,.decade{scroll-margin-top:7.5rem; scroll-margin-bottom:1.5rem}
+main{padding-top:0}
+#tl{padding-top:.4rem}
+.help-box h2{font-family:var(--title); font-weight:400; font-size:1.8rem; color:var(--ink); margin:0 0 .8rem; line-height:1; text-shadow:var(--glow)}
+.help-box dl{display:grid; grid-template-columns:auto 1fr; gap:.35rem 1rem; margin:0}
+.help-box dt{white-space:nowrap}
+.help-box dd{margin:0; color:var(--text)}
+.help-box p{margin:1rem 0 0; color:var(--muted); font-size:.9rem}
+
+/* ---------- Windows 3.1: the page is a window on the teal desktop ---------- */
+[data-theme="win31"] main{
+  background:var(--bg); margin:1rem auto 2rem; padding-bottom:2rem;
+  border:2px solid; border-color:#fff #404040 #404040 #fff; box-shadow:1px 1px 0 #000;
+}
+[data-theme="win31"] .top::before{
+  content:"LUDUS.EXE"; display:block; margin:-.45rem -16px .45rem; padding:.15rem 0;
+  background:#000080; color:#fff; font:700 .85rem var(--sans); text-align:center; letter-spacing:.02em;
+}
+[data-theme="win31"] button:not(.g-btn):not(.tile),[data-theme="win31"] .actions a,[data-theme="win31"] .tools select{
+  background:#c0c0c0; color:#000; border:2px solid; border-color:#fff #404040 #404040 #fff; border-radius:0; text-shadow:none;
+}
+[data-theme="win31"] button:not(.g-btn):not(.tile):hover,[data-theme="win31"] .actions a:hover{background:#d4d4d4; color:#000}
+[data-theme="win31"] button:not(.g-btn):not(.tile)[aria-pressed="true"],[data-theme="win31"] button:not(.g-btn):not(.tile):active{
+  background:#a8a8a8; color:#000; border-color:#404040 #fff #fff #404040;
+}
+[data-theme="win31"] .prompt-in,[data-theme="win31"] .form input,[data-theme="win31"] .form textarea{border:2px solid; border-color:#404040 #fff #fff #404040}
+[data-theme="win31"] .card,[data-theme="win31"] .tile,[data-theme="win31"] .form{border:2px solid; border-color:#fff #404040 #404040 #fff}
+[data-theme="win31"] .tile[aria-expanded="true"]{outline:2px dotted #000; outline-offset:1px}
+[data-theme="win31"] .g-btn:hover,[data-theme="win31"] .g-btn:focus-visible{background:#000080; color:#fff}
+[data-theme="win31"] .g-btn:hover *,[data-theme="win31"] .g-btn:focus-visible *{color:#fff !important}
+
+/* ---------- Norton Commander: double lines and function key bar ---------- */
+[data-theme="norton"] .card,[data-theme="norton"] .tile,[data-theme="norton"] .form,[data-theme="norton"] .help-box{border:3px double var(--rule)}
+[data-theme="norton"] .top{border-bottom:3px double var(--rule)}
+[data-theme="norton"] .decade,[data-theme="norton"] .under-h,[data-theme="norton"] .card dt{color:var(--hi)}
+[data-theme="norton"] .g-btn:hover,[data-theme="norton"] .g-btn:focus-visible{background:#00AAAA}
+[data-theme="norton"] .g-btn:hover *,[data-theme="norton"] .g-btn:focus-visible *{color:#000 !important}
+[data-theme="norton"] main{padding-bottom:4rem}
+.fkeys{display:none}
+[data-theme="norton"] .fkeys{
+  display:flex; position:fixed; left:0; right:0; bottom:0; z-index:20; background:#000; overflow-x:auto; scrollbar-width:none;
+  font-family:"IBM VGA",var(--pixel); font-size:16px;
+}
+.fkeys button{flex:1 0 auto; border:0; border-radius:0; background:#000; color:#fff; padding:.1rem .4rem; text-shadow:none; white-space:nowrap}
+.fkeys button b{font-weight:400; color:#fff; margin-right:.25em}
+.fkeys button span{display:inline-block; background:#00AAAA; color:#000; padding:0 .3em}
+.fkeys button:hover span{background:#55FFFF}
+
+@media (max-width:560px){
+  .form-grid{grid-template-columns:1fr}
+  .tl{--yearw:2.9rem}
+  .chips .k,.actions .k,.result .k{display:none}
+}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true"></div>
+<main>
+  <h1 class="sr">LUDUS</h1>
+  <div class="top" id="top">
+    <div class="bar" id="bar" hidden></div>
+    <div class="row1">
+      <label class="prompt-in" for="q">
+        <span class="ps" aria-hidden="true">C:\LUDUS&gt;</span>
+        <svg class="mag" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.2 10.2 15 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="buscar  [/]" autocomplete="off" aria-label="Buscar juegos: nombre, otro nombre, estudio o nota">
+      </label>
+      <div class="tools" id="tools">
+        <div class="seg" role="group" aria-label="Vista (tecla g)">
+          <button id="v-list" title="Lista (g)" aria-label="Lista" aria-pressed="true"><span aria-hidden="true">≡</span><span class="lbl" aria-hidden="true"> Lista</span></button>
+          <button id="v-grid" title="Miniaturas (g)" aria-label="Miniaturas" aria-pressed="false"><span aria-hidden="true">▦</span><span class="lbl" aria-hidden="true"> Mini</span></button>
+        </div>
+        <button id="menu-btn" aria-label="Más opciones" aria-expanded="false">⋯</button>
+        <div class="extra">
+          <button id="rnd" title="Juego al azar (r)"><span class="k">r</span>Azar</button>
+          <select id="theme" aria-label="Tema (tecla t)" title="Tema (t)">
+            <option value="cga">CGA</option>
+            <option value="verde">Monocromo verde</option>
+            <option value="ambar">Monocromo ámbar</option>
+            <option value="crt">CRT</option>
+            <option value="cpc">Amstrad CPC</option>
+            <option value="win31">Windows 3.1</option>
+            <option value="snes">Super Nintendo</option>
+            <option value="gameboy">Game Boy</option>
+            <option value="norton">Norton Commander</option>
+            <option value="claro">Moderno claro</option>
+            <option value="oscuro">Moderno oscuro</option>
+          </select>
+          <button id="help-btn" aria-label="Atajos de teclado" title="Atajos de teclado (?)">?</button>
+          <span id="addslot"></span>
+        </div>
+      </div>
+    </div>
+    <div class="chips" id="chips" aria-label="Filtros"></div>
+    <div class="result" id="result" hidden></div>
+  </div>
+
+  <div id="newslot"></div>
+  <div id="tl"></div>
+  <datalist id="plats"></datalist>
+</main>
+
+<nav class="fkeys" id="fkeys" aria-label="Teclas">
+  <button data-key="?"><b>1</b><span>Ayuda</span></button>
+  <button data-key="/"><b>2</b><span>Buscar</span></button>
+  <button data-key="g"><b>3</b><span>Vista</span></button>
+  <button data-key="u"><b>4</b><span>Jugable</span></button>
+  <button data-key="r"><b>5</b><span>Azar</span></button>
+  <button data-key="t"><b>6</b><span>Tema</span></button>
+  <button data-key="p"><b>7</b><span>Jugar</span></button>
+  <button data-key="v"><b>8</b><span>Vídeo</span></button>
+  <button data-key="x"><b>9</b><span>Limpiar</span></button>
+</nav>
+
+<div class="help" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="help-h">
+  <div class="help-box" tabindex="-1">
+    <h2 id="help-h">Teclado</h2>
+    <dl>
+      <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> · <kbd>j</kbd> <kbd>k</kbd></dt><dd>Moverse entre juegos</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Abrir o cerrar la ficha</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Cerrar ficha, ayuda o búsqueda</dd>
+      <dt><kbd>p</kbd></dt><dd>Jugar</dd>
+      <dt><kbd>v</kbd></dt><dd>Ver vídeo</dd>
+      <dt><kbd>e</kbd></dt><dd>Editar (con servidor)</dd>
+      <dt><kbd>/</kbd></dt><dd>Buscar</dd>
+      <dt><kbd>g</kbd></dt><dd>Lista o miniaturas</dd>
+      <dt><kbd>r</kbd></dt><dd>Juego al azar</dd>
+      <dt><kbd>t</kbd></dt><dd>Siguiente tema</dd>
+      <dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>Filtrar por plataforma (0 = todas)</dd>
+      <dt><kbd>u</kbd></dt><dd>Solo jugables</dd>
+      <dt><kbd>x</kbd></dt><dd>Quitar filtros y búsqueda</dd>
+      <dt><kbd>?</kbd></dt><dd>Esta ayuda</dd>
+    </dl>
+    <p>Los atajos no funcionan mientras escribes en un campo. Pulsa Esc para salir de él.</p>
+    <p>Fuentes: IBM CGA, VGA y MDA de VileR (<a href="https://int10h.org/oldschool-pc-fonts/" target="_blank" rel="noopener">int10h.org</a>, CC BY-SA 4.0) · CPC464 de Damián Vila (CC0) · W95FA de FontsArena (OFL) · Early GameBoy de LDEJRuff (CC BY-SA 3.0) · Press Start 2P de CodeMan38 (OFL) · VT323 de Peter Hull (OFL). Detalle en <code>fonts/CREDITS.md</code>.</p>
+  </div>
+</div>
+
+<script src="games.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fold(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function safeUrl(u){ u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
+
+  function clean(g){
+    var y = parseInt(g.year, 10);
+    return {
+      id: String(g.id), name: g.name || '', aka: (g.aka || []).slice(), platform: g.platform || 'Otra',
+      year: isNaN(y) ? null : y, dev: g.dev || '', note: g.note || '',
+      archive_id: g.archive_id || '', video: g.video || '', images: (g.images || []).slice()
+    };
+  }
+  function serial(list){ return JSON.stringify(list.map(clean)); }
+
+  /* ---------- data: games.js via server.mjs; without server the page is read-only ---------- */
+  var GAMES = (window.GAMES || []).map(clean);
+  var EDITABLE = false;
+
+  function api(method, path, body, raw){
+    var opt = { method: method, headers: {} };
+    if (raw) opt.body = raw;
+    else if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers['Content-Type'] = 'application/json'; }
+    return fetch(path, opt).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        if (!r.ok) throw new Error(j.error || ('Error ' + r.status));
+        return j;
+      });
+    }, function(){ throw new Error('No hay conexión con server.mjs. ¿Sigue arrancado?'); });
+  }
+  function setGames(list){ GAMES = list.map(clean); reindex(); }
+
+  var PLATS = [];
+  function reindex(){
+    GAMES.forEach(function(g){ g._hay = fold([g.name, g.aka.join(' '), g.dev, g.platform, g.note, g.year].join(' ')); });
+    PLATS = [];
+    GAMES.slice().sort(byYear).forEach(function(g){ if (PLATS.indexOf(g.platform) < 0) PLATS.push(g.platform); });
+    $('plats').innerHTML = PLATS.map(function(p){ return '<option value="' + esc(p) + '">'; }).join('');
+  }
+  function platColor(p){ var i = PLATS.indexOf(p); return 'var(--p' + (i < 0 ? 6 : i % 7) + ')'; }
+
+  function byYear(a, b){
+    var ya = a.year == null ? 99999 : a.year, yb = b.year == null ? 99999 : b.year;
+    return ya - yb || a.name.localeCompare(b.name, 'es');
+  }
+  function find(id){ return GAMES.filter(function(g){ return g.id === id; })[0]; }
+
+  var state = { q:'', p:'', play:false, view:'list', theme:'cga', open:null, edit:null, draft:null, armed:null, formMsg:'', bar:'', busy:false };
+
+  /* ---------- themes ---------- */
+  var THEMES = ['cga', 'verde', 'ambar', 'crt', 'cpc', 'win31', 'snes', 'gameboy', 'norton', 'claro', 'oscuro'];
+  var MODERN = ['claro', 'oscuro'];
+  function storedTheme(){ try { return localStorage.getItem('ludus.theme'); } catch(e) { return null; } }
+  function setTheme(t){
+    if (t === 'plana') t = 'claro'; // old names
+    if (t === 'plasma') t = 'cpc';
+    if (THEMES.indexOf(t) < 0) t = 'cga';
+    state.theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    if (MODERN.indexOf(t) >= 0) document.documentElement.setAttribute('data-modern', '');
+    else document.documentElement.removeAttribute('data-modern');
+    $('theme').value = t;
+    try { localStorage.setItem('ludus.theme', t); } catch(e) {}
+  }
+
+  function filtered(){
+    var terms = fold(state.q).split(/\s+/).filter(Boolean);
+    return GAMES.filter(function(g){
+      if (state.p && g.platform !== state.p) return false;
+      if (state.play && !g.archive_id) return false;
+      return terms.every(function(t){ return g._hay.indexOf(t) >= 0; });
+    }).sort(byYear);
+  }
+
+  /* ---------- hash state ---------- */
+  function readHash(){
+    var h = new URLSearchParams(location.hash.slice(1));
+    state.q = h.get('q') || ''; state.p = h.get('p') || ''; state.open = h.get('g');
+    state.view = h.get('v') === 'grid' ? 'grid' : 'list';
+    state.play = h.get('j') === '1';
+    if (h.get('th')) setTheme(h.get('th'));
+    $('q').value = state.q;
+  }
+  function writeHash(){
+    var h = new URLSearchParams();
+    if (state.open) h.set('g', state.open);
+    if (state.q) h.set('q', state.q);
+    if (state.p) h.set('p', state.p);
+    if (state.view === 'grid') h.set('v', 'grid');
+    if (state.play) h.set('j', '1');
+    if (state.theme !== 'cga') h.set('th', state.theme);
+    var s = h.toString();
+    history.replaceState(null, '', s ? '#' + s : location.pathname + location.search);
+  }
+
+  /* ---------- render ---------- */
+  function renderBar(){
+    var bar = $('bar');
+    bar.hidden = !state.bar;
+    if (state.bar) bar.innerHTML = '<span role="alert">' + esc(state.bar) + '</span><button id="bar-close">Cerrar</button>';
+  }
+
+  var SHORT = { 'PC / DOS': 'PC', 'Amstrad CPC': 'CPC', 'Super Nintendo': 'SNES', 'Game Gear': 'GG', 'Mega Drive': 'MD' };
+  function decadeOf(g){ return g.year == null ? '¿?' : Math.floor(g.year / 10) * 10; }
+  function decadeLabel(d){ return d === '¿?' ? 'SIN FECHA' : String(d).slice(0, 3) + 'X'; }
+
+  // shown only while something narrows the list
+  function renderResult(list){
+    var el = $('result');
+    var parts = [];
+    if (state.q) parts.push('"' + esc(state.q) + '"');
+    if (state.p) parts.push(esc(state.p));
+    if (state.play) parts.push('jugables');
+    el.hidden = !parts.length;
+    if (!parts.length) return;
+    el.innerHTML = '<span><b>' + list.length + '</b> de ' + GAMES.length + ' · ' + parts.join(' · ') + '</span>' +
+      '<button id="clear" title="Quitar filtros (x)"><span class="k">x</span>limpiar</button>';
+  }
+
+  function renderChips(list){
+    var html = '<button class="chip" data-p="" aria-pressed="' + (!state.p) + '"><span class="k">0</span>Todas <span class="n">' + GAMES.length + '</span></button>';
+    PLATS.forEach(function(p, i){
+      var n = GAMES.filter(function(g){ return g.platform === p; }).length;
+      html += '<button class="chip" data-p="' + esc(p) + '" aria-pressed="' + (state.p === p) + '" title="' + esc(p) + '">' +
+        (i < 9 ? '<span class="k">' + (i + 1) + '</span>' : '') +
+        '<span class="dot" style="background:' + platColor(p) + '"></span>' + esc(SHORT[p] || p) + ' <span class="n">' + n + '</span></button>';
+    });
+    var playable = GAMES.filter(function(g){ return g.archive_id; }).length;
+    html += '<span class="sep" aria-hidden="true"></span>' +
+      '<button class="chip" id="play" aria-pressed="' + state.play + '" title="Solo los que se pueden jugar (u)"><span class="k">u</span>Jugables <span class="n">' + playable + '</span></button>' +
+      '<span class="sep" aria-hidden="true"></span>';
+    // decade jumps: scroll, never filter
+    var decs = [];
+    GAMES.slice().sort(byYear).forEach(function(g){ var d = decadeOf(g); if (decs.indexOf(d) < 0) decs.push(d); });
+    decs.forEach(function(d){
+      var visible = list.some(function(g){ return decadeOf(g) === d; });
+      html += '<button class="chip dec" data-dec="' + d + '"' + (visible ? '' : ' disabled') + ' title="Ir a ' + decadeLabel(d) + '">' + decadeLabel(d) + '</button>';
+    });
+    $('chips').innerHTML = html;
+  }
+
+  function renderTools(){
+    $('v-list').setAttribute('aria-pressed', state.view !== 'grid');
+    $('v-grid').setAttribute('aria-pressed', state.view === 'grid');
+    $('addslot').innerHTML = EDITABLE
+      ? '<button id="add" title="Añadir juego">+ Añadir</button>'
+      : '<span class="ro" title="Arranca server.mjs para poder editar">solo lectura</span>';
+  }
+
+  function imgUrl(f){ return 'img/' + encodeURIComponent(f); }
+
+  function coverSrc(g){
+    if (g.images.length) return imgUrl(g.images[0]);
+    if (g.archive_id) return 'https://archive.org/services/img/' + encodeURIComponent(g.archive_id);
+    return '';
+  }
+
+  function cardHTML(g){
+    var cover = coverSrc(g);
+    var video = safeUrl(g.video);
+    var rows = [
+      ['Plataforma', g.platform], ['Año', g.year == null ? '¿?' : g.year], ['Desarrollador', g.dev],
+      ['Otros nombres', g.aka.join(', ')]
+    ].filter(function(r){ return r[1] !== '' && r[1] != null; });
+    var shots = g.images.slice(1);
+    return '<div class="card">' +
+      '<div class="card-top">' +
+        (cover ? '<img class="cover" src="' + esc(cover) + '" alt="" onerror="this.remove()">' : '') +
+        '<div class="card-body"><dl>' + rows.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
+        (g.note ? '<p class="note">' + esc(g.note) + '</p>' : '') + '</div>' +
+      '</div>' +
+      (shots.length ? '<div class="shots">' + shots.map(function(f){ return '<a href="' + esc(imgUrl(f)) + '" target="_blank"><img src="' + esc(imgUrl(f)) + '" alt="" loading="lazy"></a>'; }).join('') + '</div>' : '') +
+      '<div class="actions">' +
+        (g.archive_id ? '<button data-play="' + esc(g.id) + '"><span class="k">p</span>Jugar aquí</button>' +
+          '<a href="https://archive.org/details/' + esc(encodeURIComponent(g.archive_id)) + '" target="_blank" rel="noopener">Abrir en archive.org</a>' : '') +
+        (video ? '<a href="' + esc(video) + '" target="_blank" rel="noopener"><span class="k">v</span>Ver vídeo</a>' : '') +
+        (EDITABLE ? '<button data-edit="' + esc(g.id) + '"><span class="k">e</span>Editar</button>' : '') +
+      '</div>' +
+      '<div class="player-slot"></div>' +
+    '</div>';
+  }
+
+  var FIELDS = [
+    ['name', 'Nombre', 'full'], ['aka', 'Otros nombres (separados por comas)', 'full'],
+    ['platform', 'Plataforma', ''], ['year', 'Año (vacío si no lo sabes)', ''],
+    ['dev', 'Desarrollador', 'full'], ['note', 'Lo que recuerdas', 'full'],
+    ['archive_id', 'Internet Archive (URL o identificador)', 'full'], ['video', 'Vídeo (URL)', 'full']
+  ];
+
+  function imagesHTML(){
+    if (state.edit === 'new') return '<h3>Capturas</h3><p class="g-meta">Guarda el juego para poder añadir capturas.</p>';
+    var g = find(state.edit), dis = state.busy ? ' disabled' : '';
+    return '<h3>Capturas</h3>' +
+      (g.images.length ? '<div class="imgs">' + g.images.map(function(f, i){
+        var armed = state.armed === 'img:' + f;
+        return '<figure><img src="' + esc(imgUrl(f)) + '" alt="">' +
+          (i === 0 ? '<span class="tag">portada</span>' : '') +
+          '<button class="danger" data-rmimg="' + esc(f) + '"' + dis + '>' + (armed ? '¿Quitar?' : 'Quitar') + '</button></figure>';
+      }).join('') + '</div>' : '') +
+      '<label class="drop" id="drop">' + (state.busy ? 'Subiendo…' : 'Arrastra imágenes aquí o pulsa para elegirlas') +
+        '<input type="file" id="pick" accept="image/png,image/jpeg,image/gif,image/webp" multiple' + dis + '></label>';
+  }
+
+  function formHTML(){
+    var d = state.draft, isNew = state.edit === 'new', dis = state.busy ? ' disabled' : '';
+    return '<div class="form" id="form"><h2>' + (isNew ? 'Añadir juego' : 'Editar juego') + '</h2><div class="form-grid">' +
+      FIELDS.map(function(f){
+        var k = f[0], id = 'f-' + k, v = esc(d[k]);
+        var input = k === 'note'
+          ? '<textarea id="' + id + '" data-f="' + k + '">' + v + '</textarea>'
+          : '<input id="' + id + '" data-f="' + k + '" value="' + v + '" autocomplete="off"' +
+            (k === 'platform' ? ' list="plats"' : '') + (k === 'year' ? ' inputmode="numeric"' : '') +
+            (k === 'archive_id' ? ' placeholder="https://archive.org/details/…"' : '') +
+            (k === 'video' ? ' placeholder="https://www.youtube.com/watch?v=…"' : '') + '>';
+        return '<div class="' + f[2] + '"><label for="' + id + '">' + esc(f[1]) + '</label>' + input + '</div>';
+      }).join('') +
+      '</div><div class="actions">' +
+        '<button data-save' + dis + '>Guardar</button><button data-cancel' + dis + '>Cancelar</button>' +
+        (isNew ? '' : '<button class="danger" data-del' + dis + '>' + (state.armed === 'game' ? 'Pulsa otra vez para borrar' : 'Borrar') + '</button>') +
+      '</div><p class="form-msg" role="status">' + esc(state.formMsg) + '</p>' +
+      imagesHTML() + '</div>';
+  }
+
+  function gameHTML(g){
+    var open = state.open === g.id;
+    return '<div class="game" id="game-' + esc(g.id) + '">' +
+      '<button class="g-btn" data-g="' + esc(g.id) + '" aria-expanded="' + open + '">' +
+        '<span class="g-name">' + esc(g.name) + '</span>' +
+        '<span class="g-plat" style="color:' + platColor(g.platform) + '">' + esc(g.platform) + '</span>' +
+        (g.dev ? '<span class="g-meta">' + esc(g.dev) + '</span>' : '') +
+        (g.archive_id ? '<span class="g-play">[jugable]</span>' : '') +
+      '</button>' +
+      (open ? (state.edit === g.id ? formHTML() : cardHTML(g)) : '') +
+    '</div>';
+  }
+
+  function tileHTML(g){
+    var src = coverSrc(g);
+    return '<button class="tile" data-g="' + esc(g.id) + '" aria-expanded="' + (state.open === g.id) + '" style="--pc:' + platColor(g.platform) + '">' +
+      '<span class="tile-img"><span class="tile-ph">' + esc(g.name) + '</span>' +
+        (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span>' +
+      '<span class="tile-name">' + esc(g.name) + '</span>' +
+      '<span class="tile-plat">' + esc(g.platform) + (g.archive_id ? ' · jugable' : '') + '</span>' +
+    '</button>';
+  }
+
+  function renderTimeline(list){
+    if (!list.length) { $('tl').innerHTML = '<p class="empty">Nada coincide. Prueba otro nombre.</p>'; return; }
+    var groups = [];
+    list.forEach(function(g){
+      var y = g.year == null ? '¿?' : g.year, last = groups[groups.length - 1];
+      if (!last || last.y !== y) groups.push(last = { y: y, d: g.year == null ? '¿?' : Math.floor(g.year / 10) * 10, games: [] });
+      last.games.push(g);
+    });
+    var perDecade = {};
+    groups.forEach(function(gr){ perDecade[gr.d] = (perDecade[gr.d] || 0) + gr.games.length; });
+    var html = '<div class="tl">', decade;
+    groups.forEach(function(gr){
+      if (gr.d !== decade) {
+        var n = perDecade[gr.d];
+        html += '<div class="decade" id="dec-' + gr.d + '">' + decadeLabel(gr.d) +
+          '<span class="dn">' + n + (n === 1 ? ' juego' : ' juegos') + '</span></div>';
+        decade = gr.d;
+      }
+      html += '<div class="year"><div class="year-h">' + esc(gr.y) + '</div>';
+      if (state.view === 'grid') {
+        html += '<div class="tiles">' + gr.games.map(tileHTML).join('') + '</div>';
+        var og = gr.games.filter(function(g){ return g.id === state.open; })[0];
+        if (og) html += '<div class="game" id="game-' + esc(og.id) + '"><p class="under-h">' + esc(og.name) + '</p>' +
+          (state.edit === og.id ? formHTML() : cardHTML(og)) + '</div>';
+      } else {
+        html += gr.games.map(gameHTML).join('');
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+    $('tl').innerHTML = html;
+  }
+
+  function render(){
+    // re-rendering replaces the DOM: remember which game had keyboard focus
+    var ae = document.activeElement;
+    var fid = ae && ae.closest && ae.closest('#tl') && ae.getAttribute('data-g');
+    var list = filtered();
+    renderBar(); renderResult(list); renderChips(list); renderTools();
+    $('newslot').innerHTML = state.edit === 'new' ? formHTML() : '';
+    renderTimeline(list); writeHash();
+    if (fid) focusGame(fid);
+  }
+
+  function openGame(id, scroll){
+    state.open = state.open === id ? null : id;
+    if (state.edit && state.edit !== 'new') stopEdit();
+    render();
+    if (scroll && state.open) { var el = $('game-' + id); if (el) el.scrollIntoView({block:'start', behavior:'smooth'}); }
+  }
+
+  /* ---------- keyboard navigation ---------- */
+  function items(){ return Array.prototype.slice.call(document.querySelectorAll('#tl [data-g]')); }
+  function focusGame(id){ var el = document.querySelector('#tl [data-g="' + id + '"]'); if (el) el.focus(); }
+
+  function move(dir){
+    var list = items(); if (!list.length) return;
+    var cur = document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute('data-g') ? document.activeElement : null;
+    if (!cur && state.open) cur = document.querySelector('#tl [data-g="' + state.open + '"]');
+    if (!cur) { list[dir === 'up' || dir === 'left' ? list.length - 1 : 0].focus(); return; }
+    var i = list.indexOf(cur);
+    if (state.view !== 'grid' || dir === 'left' || dir === 'right') {
+      var n = list[i + (dir === 'up' || dir === 'left' ? -1 : 1)];
+      if (n) n.focus();
+      return;
+    }
+    // grid: jump to the nearest row above/below, then to the tile closest horizontally
+    var r0 = cur.getBoundingClientRect(), cx = r0.left + r0.width / 2, rowTop = null, best = null;
+    list.forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if (dir === 'down' ? r.top <= r0.top + 4 : r.top >= r0.top - 4) return;
+      if (rowTop === null || (dir === 'down' ? r.top < rowTop - 4 : r.top > rowTop + 4)) { rowTop = r.top; best = null; }
+      if (Math.abs(r.top - rowTop) <= 4) {
+        var d = Math.abs(r.left + r.width / 2 - cx);
+        if (!best || d < best.d) best = { el: el, d: d };
+      }
+    });
+    if (best) best.el.focus();
+  }
+
+  function play(id){
+    var g = find(id); if (!g || !g.archive_id) return;
+    if (state.open !== id) { if (state.edit && state.edit !== 'new') stopEdit(); state.open = id; render(); }
+    var b = document.querySelector('#game-' + id + ' [data-play]'); if (b) b.click();
+    var el = $('game-' + id); if (el) el.scrollIntoView({block:'start', behavior:'smooth'});
+  }
+
+  function toggleView(){
+    state.view = state.view === 'grid' ? 'list' : 'grid'; render();
+    if (state.open) { var el = $('game-' + state.open); if (el) el.scrollIntoView({block:'center'}); }
+  }
+
+  function randomGame(){
+    var pool = filtered(); if (!pool.length) pool = GAMES;
+    var g = pool[Math.floor(Math.random() * pool.length)];
+    state.open = null; openGame(g.id, true); focusGame(g.id);
+  }
+
+  var helpReturn = null;
+  function toggleHelp(show){
+    var h = $('help');
+    if (show) { helpReturn = document.activeElement; h.hidden = false; h.querySelector('.help-box').focus(); }
+    else { h.hidden = true; if (helpReturn && helpReturn.focus) helpReturn.focus(); }
+  }
+
+  /* ---------- editing ---------- */
+  function startEdit(id){
+    var g = id === 'new' ? clean({id:'', platform:''}) : find(id);
+    state.edit = id; state.armed = null; state.formMsg = '';
+    state.draft = { name:g.name, aka:g.aka.join(', '), platform:g.platform, year:g.year == null ? '' : String(g.year),
+      dev:g.dev, note:g.note, archive_id:g.archive_id, video:g.video };
+    if (id === 'new') state.open = null;
+    render();
+    var f = $('f-name'); if (f) { f.focus(); f.scrollIntoView({block:'center'}); }
+  }
+
+  function stopEdit(){ state.edit = null; state.draft = null; state.armed = null; state.formMsg = ''; }
+
+  function archiveId(v){
+    v = String(v || '').trim(); if (!v) return '';
+    var m = v.match(/archive\.org\/(?:details|embed)\/([^\/?#]+)/i);
+    return m ? decodeURIComponent(m[1]) : v;
+  }
+
+  function busy(p){
+    state.busy = true; render();
+    return p.then(function(r){ state.busy = false; return r; }, function(e){ state.busy = false; state.formMsg = e.message; render(); throw e; });
+  }
+
+  function saveEdit(){
+    if (state.busy) return;
+    var d = state.draft;
+    if (!d.name.trim()) { state.formMsg = 'Escribe al menos el nombre.'; render(); var f = $('f-name'); if (f) f.focus(); return; }
+    if (d.video.trim() && !safeUrl(d.video)) { state.formMsg = 'El vídeo tiene que ser una URL que empiece por http.'; render(); return; }
+    var body = {
+      name: d.name, platform: d.platform, year: d.year, dev: d.dev, note: d.note, video: d.video,
+      aka: d.aka.split(',').map(function(s){ return s.trim(); }).filter(Boolean), archive_id: archiveId(d.archive_id)
+    };
+    var isNew = state.edit === 'new';
+    busy(isNew ? api('POST', '/api/games', body) : api('PUT', '/api/games/' + encodeURIComponent(state.edit), body)).then(function(r){
+      setGames(r.games); stopEdit(); state.open = r.game.id; render();
+      var el = $('game-' + r.game.id); if (el) el.scrollIntoView({block:'start', behavior:'smooth'});
+    }, function(){});
+  }
+
+  function deleteGame(){
+    if (state.busy) return;
+    if (state.armed !== 'game') { state.armed = 'game'; render(); return; }
+    busy(api('DELETE', '/api/games/' + encodeURIComponent(state.edit))).then(function(r){
+      setGames(r.games); stopEdit(); state.open = null; render();
+    }, function(){});
+  }
+
+  function uploadFiles(files){
+    files = Array.prototype.filter.call(files || [], function(f){ return /^image\/(png|jpeg|gif|webp)$/.test(f.type); });
+    if (!files.length || state.busy) { if (!files.length) { state.formMsg = 'Solo PNG, JPG, GIF o WebP.'; render(); } return; }
+    var id = state.edit;
+    busy(files.reduce(function(p, f){
+      return p.then(function(){
+        return api('POST', '/api/img?game=' + encodeURIComponent(id) + '&name=' + encodeURIComponent(f.name), undefined, f)
+          .then(function(r){ setGames(r.games); });
+      });
+    }, Promise.resolve())).then(function(){ state.formMsg = ''; render(); }, function(){});
+  }
+
+  function removeImage(file){
+    if (state.busy) return;
+    if (state.armed !== 'img:' + file) { state.armed = 'img:' + file; render(); return; }
+    busy(api('DELETE', '/api/img?game=' + encodeURIComponent(state.edit) + '&file=' + encodeURIComponent(file))).then(function(r){
+      setGames(r.games); state.armed = null; render();
+    }, function(){});
+  }
+
+  // pick up changes made outside the page (for example by Claude) when coming back to the tab
+  function refresh(){
+    if (!EDITABLE || state.edit) return;
+    api('GET', '/api/games').then(function(list){
+      if (serial(list) !== serial(GAMES)) { setGames(list); render(); }
+    }, function(e){ state.bar = e.message; renderBar(); });
+  }
+
+  /* ---------- events ---------- */
+  $('q').addEventListener('input', function(e){ state.q = e.target.value; render(); });
+  $('q').addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { e.target.value = ''; state.q = ''; render(); e.target.blur(); }
+    else if (e.key === 'ArrowDown' || (e.key === 'Enter' && state.q)) { e.preventDefault(); e.target.blur(); move('down'); }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!$('help').hidden) { if (e.key === 'Escape' || e.key === '?') { e.preventDefault(); toggleHelp(false); } return; }
+    var t = e.target, tag = t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable) return;
+    var gid = (t.getAttribute && t.getAttribute('data-g')) || state.open;
+    switch (e.key) {
+      case '/': e.preventDefault(); $('q').focus(); $('q').select(); break;
+      case '?': e.preventDefault(); toggleHelp(true); break;
+      case 'ArrowDown': case 'j': e.preventDefault(); move('down'); break;
+      case 'ArrowUp': case 'k': e.preventDefault(); move('up'); break;
+      case 'ArrowRight': if (state.view === 'grid') { e.preventDefault(); move('right'); } break;
+      case 'ArrowLeft': if (state.view === 'grid') { e.preventDefault(); move('left'); } break;
+      case 'Escape': if (state.open) { var id = state.open; openGame(id, false); focusGame(id); } break;
+      case 'p': if (gid) play(gid); break;
+      case 'v': if (gid) { var g = find(gid); if (g && safeUrl(g.video)) window.open(g.video, '_blank', 'noopener'); } break;
+      case 'e': if (gid && EDITABLE) startEdit(gid); break;
+      case 'g': toggleView(); break;
+      case 'u': togglePlayable(); break;
+      case 'x': clearFilters(); break;
+      case 'r': randomGame(); break;
+      case 't': setTheme(THEMES[(THEMES.indexOf(state.theme) + 1) % THEMES.length]); writeHash(); break;
+      default:
+        if (/^[0-9]$/.test(e.key)) {
+          var n = Number(e.key);
+          if (n === 0) state.p = ''; else if (PLATS[n - 1]) state.p = PLATS[n - 1]; else return;
+          render();
+        }
+    }
+  });
+
+  $('theme').addEventListener('change', function(e){ setTheme(e.target.value); writeHash(); });
+  // Norton Commander function key bar: each button replays its shortcut
+  $('fkeys').addEventListener('click', function(e){
+    var b = e.target.closest('[data-key]'); if (!b) return;
+    b.blur();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: b.getAttribute('data-key') }));
+  });
+  $('help-btn').addEventListener('click', function(){ toggleHelp(true); });
+  $('help').addEventListener('click', function(e){ if (e.target === $('help')) toggleHelp(false); });
+
+  $('bar').addEventListener('click', function(e){ if (e.target.id === 'bar-close') { state.bar = ''; renderBar(); } });
+
+  function clearFilters(){ state.q = ''; state.p = ''; state.play = false; $('q').value = ''; render(); }
+  function togglePlayable(){ state.play = !state.play; render(); }
+  function jumpDecade(d){ var el = $('dec-' + d); if (el) el.scrollIntoView({block:'start', behavior:'smooth'}); }
+
+  $('chips').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.id === 'play') { togglePlayable(); return; }
+    if (b.hasAttribute('data-dec')) { jumpDecade(b.getAttribute('data-dec')); return; }
+    state.p = b.getAttribute('data-p') || ''; render();
+  });
+
+  $('tools').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'v-list' && state.view === 'grid') toggleView();
+    else if (b.id === 'v-grid' && state.view !== 'grid') toggleView();
+    else if (b.id === 'rnd') randomGame();
+    else if (b.id === 'add') startEdit('new');
+    else if (b.id === 'menu-btn') {
+      var open = $('top').classList.toggle('menu-open');
+      b.setAttribute('aria-expanded', open);
+      return;
+    }
+    $('top').classList.remove('menu-open'); $('menu-btn').setAttribute('aria-expanded', 'false');
+  });
+
+  $('result').addEventListener('click', function(e){ if (e.target.closest('#clear')) clearFilters(); });
+
+  function onMainClick(e){
+    var t;
+    if (e.target.closest('[data-save]')) { saveEdit(); return; }
+    if (e.target.closest('[data-cancel]')) { stopEdit(); render(); return; }
+    if (e.target.closest('[data-del]')) { deleteGame(); return; }
+    if ((t = e.target.closest('[data-rmimg]'))) { removeImage(t.getAttribute('data-rmimg')); return; }
+    if ((t = e.target.closest('[data-edit]'))) { startEdit(t.getAttribute('data-edit')); return; }
+    if ((t = e.target.closest('[data-play]'))) {
+      var g = find(t.getAttribute('data-play'));
+      t.closest('.card').querySelector('.player-slot').innerHTML =
+        '<div class="player"><iframe src="https://archive.org/embed/' + esc(encodeURIComponent(g.archive_id)) +
+        '" allowfullscreen allow="fullscreen; autoplay; gamepad" title="' + esc(g.name) + '"></iframe></div>';
+      t.remove();
+      return;
+    }
+    if ((t = e.target.closest('[data-g]'))) openGame(t.getAttribute('data-g'), false);
+  }
+
+  function onFormInput(e){
+    var k = e.target.getAttribute('data-f');
+    if (k && state.draft) { state.draft[k] = e.target.value; if (state.armed === 'game') state.armed = null; }
+  }
+  function onFormKey(e){
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.getAttribute('data-f')) { e.preventDefault(); saveEdit(); }
+    if (e.key === 'Escape' && state.edit && !state.busy) { stopEdit(); render(); }
+  }
+  function onChange(e){ if (e.target.id === 'pick') uploadFiles(e.target.files); }
+  function onDrag(e){
+    var drop = e.target.closest && e.target.closest('#drop'); if (!drop) return;
+    e.preventDefault();
+    if (e.type === 'dragover') drop.classList.add('over');
+    else if (e.type === 'dragleave') drop.classList.remove('over');
+    else if (e.type === 'drop') { drop.classList.remove('over'); uploadFiles(e.dataTransfer.files); }
+  }
+  ['tl', 'newslot'].forEach(function(id){
+    var el = $(id);
+    el.addEventListener('click', onMainClick);
+    el.addEventListener('input', onFormInput);
+    el.addEventListener('keydown', onFormKey);
+    el.addEventListener('change', onChange);
+    ['dragover', 'dragleave', 'drop'].forEach(function(t){ el.addEventListener(t, onDrag); });
+  });
+
+  window.addEventListener('hashchange', function(){ if (!state.edit) { readHash(); render(); } });
+  window.addEventListener('focus', refresh);
+
+  /* ---------- start ---------- */
+  setTheme(storedTheme() || 'cga');
+  reindex();
+  readHash();
+  render();
+  if (state.open) { var el = $('game-' + state.open); if (el) el.scrollIntoView({block:'start'}); }
+  if (/^https?:$/.test(location.protocol)) {
+    api('GET', '/api/ping').then(function(){ EDITABLE = true; refresh(); render(); }, function(){});
+  }
+})();
+</script>
+</body>
+</html>

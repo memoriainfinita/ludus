@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Juegos del 286</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style id="s">
+:root{
+  --bg:#C4C4C4; --ink:#0000AA; --text:#1A1A2E; --muted:#44446A; --field:#E4E4E4;
+  --hi:#AA00AA; --ok:#006E00; --rule:#0000AA;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0000A8; --ink:#55FFFF; --text:#D6D6D6; --muted:#9A9AE6; --field:#00006E;
+    --hi:#FFFF55; --ok:#55FF55; --rule:#55FFFF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0000A8; --ink:#55FFFF; --text:#D6D6D6; --muted:#9A9AE6; --field:#00006E;
+  --hi:#FFFF55; --ok:#55FF55; --rule:#55FFFF;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.5;
+}
+main{max-width:46rem; margin:0 auto; padding:2rem 1.25rem 4rem}
+.prompt{
+  font-family:"VT323","Courier New",monospace; font-size:1.5rem; color:var(--ink);
+  margin:0 0 .25rem;
+}
+.cursor{display:inline-block; width:.6em; height:1em; background:var(--ink); vertical-align:-.12em; margin-left:.1em; animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.cursor{animation:none}}
+h1{
+  font-family:"VT323","Courier New",monospace; font-weight:400;
+  font-size:clamp(2.6rem,8vw,4rem); line-height:1; color:var(--text);
+  margin:.5rem 0 .5rem;
+}
+.sum{color:var(--muted); margin:0 0 2rem; font-family:"VT323","Courier New",monospace; font-size:1.3rem}
+.plat{margin-bottom:2.25rem}
+.plat-h{font-family:"VT323","Courier New",monospace; font-weight:400; font-size:1.6rem; color:var(--hi); margin:0 0 .35rem; line-height:1.1}
+.plat-n{color:var(--muted); font-size:1.2rem}
+.list{border-top:2px solid var(--rule)}
+.game{border-bottom:1px dashed var(--rule); padding:1rem 0}
+.row{display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem 1rem}
+.name{font-family:"VT323","Courier New",monospace; font-size:1.9rem; line-height:1.1; color:var(--ink); margin:0; font-weight:400}
+.meta{font-family:"VT323","Courier New",monospace; font-size:1.25rem; color:var(--muted)}
+.state{font-family:"VT323","Courier New",monospace; font-size:1.2rem; margin-left:auto}
+.state.ok{color:var(--ok)}
+.state.pend{color:var(--hi)}
+.note{margin:.4rem 0 0; max-width:65ch}
+.link{display:inline-block; margin-top:.4rem; color:var(--ink); word-break:break-all}
+.shots{display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.7rem}
+.shot{position:relative; margin:0}
+.shot button.view{padding:0; border:2px solid var(--rule); background:var(--field); display:block; line-height:0}
+.shot button.view:hover{background:var(--field); border-color:var(--hi)}
+.shot img{display:block; height:110px; width:auto; max-width:180px; object-fit:cover; image-rendering:auto}
+.shot .rm{position:absolute; top:4px; right:4px; font-size:.75rem; padding:0 .4rem; background:var(--bg); line-height:1.5}
+.lightbox{position:fixed; inset:0; background:rgba(0,0,40,.88); display:flex; align-items:center; justify-content:center; padding:1.5rem; z-index:10; cursor:zoom-out}
+.lightbox img{max-width:100%; max-height:100%; border:2px solid #55FFFF; image-rendering:pixelated}
+.hidden-file{display:none}
+.actions{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.6rem}
+button{
+  font:inherit; font-size:.9rem; cursor:pointer;
+  background:transparent; color:var(--ink); border:1px solid var(--ink);
+  padding:.25rem .7rem; border-radius:0;
+}
+button:hover{background:var(--ink); color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--hi); outline-offset:2px}
+button.danger{color:var(--hi); border-color:var(--hi)}
+button.danger:hover{background:var(--hi); color:var(--bg)}
+button:disabled{opacity:.45; cursor:default}
+button:disabled:hover{background:transparent; color:var(--ink)}
+.add{margin-top:2.5rem; border:2px solid var(--rule); padding:1.25rem}
+.add h2{font-family:"VT323","Courier New",monospace; font-weight:400; font-size:1.8rem; color:var(--ink); margin:0 0 1rem; line-height:1}
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:.8rem 1rem}
+.full{grid-column:1/-1}
+label{display:block; font-size:.85rem; color:var(--muted); margin-bottom:.2rem}
+input,select{
+  width:100%; font:inherit; color:var(--text); background:var(--field);
+  border:1px solid var(--rule); border-radius:0; padding:.45rem .55rem;
+}
+.formbtns{display:flex; gap:.6rem; margin-top:1rem; flex-wrap:wrap}
+.formbtns button{font-size:1rem; padding:.4rem 1rem}
+.formbtns button.primary{background:var(--ink); color:var(--bg)}
+.formbtns button.primary:hover{background:var(--hi); border-color:var(--hi)}
+.msg{min-height:1.5em; margin:.8rem 0 0; font-size:.9rem; color:var(--muted)}
+.empty{padding:1.5rem 0; color:var(--muted)}
+@media (max-width:520px){.grid{grid-template-columns:1fr}.state{margin-left:0}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="application/json" id="data">[
+ {
+  "id": "g1",
+  "name": "ICON: Quest for the Ring",
+  "platform": "PC / DOS",
+  "year": "1984",
+  "dev": "Macrocom",
+  "note": "Dungeon crawler basado en el anillo de los Nibelungos. El ejecutable que recordaba se llamaba icondemo.",
+  "link": "https://archive.org/details/msdos_ICON_-_The_Quest_for_the_Ring_1984",
+  "confirmed": true
+ },
+ {
+  "id": "g2",
+  "name": "Goody",
+  "platform": "PC / DOS",
+  "year": "1987",
+  "dev": "Opera Soft",
+  "note": "Ladrón que tiene que entrar en un banco español.",
+  "link": "https://archive.org/details/msdos_Goody_1987",
+  "confirmed": true
+ },
+ {
+  "id": "g3",
+  "name": "Digger",
+  "platform": "PC / DOS",
+  "year": "1983",
+  "dev": "Windmill Software",
+  "note": "Excavadora que recoge gemas y sacos de oro huyendo de Nobbins y Hobbins.",
+  "link": "https://archive.org/details/msdos_Digger_1983_1983",
+  "confirmed": true
+ },
+ {
+  "id": "g4",
+  "name": "Q*bert",
+  "platform": "PC / DOS",
+  "year": "1984",
+  "dev": "Parker Brothers",
+  "note": "Pirámide de cubos que cambian de color. Pudo ser el clon shareware PC*Bert.",
+  "link": "https://archive.org/details/msdos_Qbert_1984",
+  "confirmed": true
+ },
+ {
+  "id": "g5",
+  "name": "Roland in Space",
+  "platform": "Amstrad CPC",
+  "year": "1984",
+  "dev": "Amsoft",
+  "note": "Sin versión DOS conocida: probablemente jugado en Amstrad.",
+  "link": "https://archive.org/details/Roland_in_Space_1984_Amsoft",
+  "confirmed": true
+ },
+ {
+  "id": "g6",
+  "name": "Camelot Warriors",
+  "platform": "Amstrad CPC",
+  "year": "1986",
+  "dev": "Dinamic",
+  "note": "Plataformas de Dinamic con cuatro mundos. También salió para Amstrad CPC.",
+  "link": "https://archive.org/details/Camelot_Warriors_1986_Dinamic_Software_es",
+  "confirmed": true
+ },
+ {
+  "id": "g7",
+  "name": "Saboteur",
+  "platform": "Amstrad CPC",
+  "year": "1986",
+  "dev": "Durell Software",
+  "note": "Ninja infiltrado en un almacén.",
+  "link": "",
+  "confirmed": true
+ },
+ {
+  "id": "g8",
+  "name": "Ninja Gaiden (Shadow Warriors)",
+  "platform": "Amstrad CPC",
+  "year": "1990",
+  "dev": "Ocean",
+  "note": "En Europa la versión de ordenador se llamó Shadow Warriors.",
+  "link": "",
+  "confirmed": false
+ },
+ {
+  "id": "g9",
+  "name": "Super Mario World",
+  "platform": "Super Nintendo",
+  "year": "1990",
+  "dev": "Nintendo",
+  "note": "",
+  "link": "",
+  "confirmed": true
+ },
+ {
+  "id": "g10",
+  "name": "Street Fighter II",
+  "platform": "Super Nintendo",
+  "year": "1992",
+  "dev": "Capcom",
+  "note": "",
+  "link": "",
+  "confirmed": true
+ },
+ {
+  "id": "g11",
+  "name": "Super Tennis",
+  "platform": "Super Nintendo",
+  "year": "1991",
+  "dev": "Tose / Nintendo",
+  "note": "",
+  "link": "",
+  "confirmed": true
+ },
+ {
+  "id": "g12",
+  "name": "Sonic the Hedgehog",
+  "platform": "Game Gear",
+  "year": "1991",
+  "dev": "Sega",
+  "note": "",
+  "link": "",
+  "confirmed": true
+ },
+ {
+  "id": "g13",
+  "name": "Columns",
+  "platform": "Game Gear",
+  "year": "1990",
+  "dev": "Sega",
+  "note": "Puzle de columnas de joyas.",
+  "link": "",
+  "confirmed": true
+ },
+ {
+  "id": "g14",
+  "name": "Batman",
+  "platform": "Amstrad CPC",
+  "year": "1986",
+  "dev": "Ocean / Jon Ritman",
+  "note": "Aventura isométrica: Batman recorre la Batcueva buscando las piezas del Batmóvil.",
+  "link": "",
+  "confirmed": true
+ },
+ {
+  "id": "g15",
+  "name": "Super Ghouls 'n Ghosts",
+  "platform": "Super Nintendo",
+  "year": "1991",
+  "dev": "Capcom",
+  "note": "",
+  "link": "",
+  "confirmed": true
+ },
+ {
+  "id": "g16",
+  "name": "Super Bomberman",
+  "platform": "Super Nintendo",
+  "year": "1993",
+  "dev": "Hudson Soft",
+  "note": "",
+  "link": "",
+  "confirmed": true
+ },
+ {
+  "id": "g17",
+  "name": "Super Scope 6 (¿el del bazooka?)",
+  "platform": "Super Nintendo",
+  "year": "1992",
+  "dev": "Nintendo",
+  "note": "El Super Scope era la pistola de luz con forma de bazooka de la SNES. Otros juegos compatibles: Battle Clash, Yoshi's Safari, T2: The Arcade Game.",
+  "link": "",
+  "confirmed": false
+ }
+]</script>
+<script id="app">
+(function(){
+  var PLATFORMS = ["PC / DOS","Amstrad CPC","Super Nintendo","Game Gear","ZX Spectrum","MSX","Commodore 64","Mega Drive","NES","Game Boy","Master System","Otra / no sé"];
+  var HEAD = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>Juegos del 286</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">\n';
+
+  var games = [];
+  try { games = JSON.parse(document.getElementById('data').textContent) || []; } catch(e) { games = []; }
+  var STYLE = document.getElementById('s').textContent;
+  var APP = document.getElementById('app').textContent;
+
+  var assets = null, uploading = null, lightbox = null;
+  var artifact = null, readOnly = false, saving = false, editing = null, armedDelete = null, msg = '';
+  var root = document.getElementById('root');
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function safeLink(u){ u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
+  function sorted(){
+    return games.slice().sort(function(a,b){
+      var ya = parseInt(a.year,10), yb = parseInt(b.year,10);
+      ya = isNaN(ya) ? 9999 : ya; yb = isNaN(yb) ? 9999 : yb;
+      return ya - yb || a.name.localeCompare(b.name, 'es');
+    });
+  }
+
+  function buildPage(list){
+    var json = JSON.stringify(list, null, 1).replace(/</g, '\\u003c');
+    return '<!doctype html>\n<html lang="es">\n<head>\n' + HEAD +
+      '<style id="s">' + STYLE + '</style>\n</head>\n<body>\n<div id="root"></div>\n' +
+      '<script type="application/json" id="data">' + json + '<\/script>\n' +
+      '<script id="app">' + APP + '<\/script>\n</body>\n</html>\n';
+  }
+
+  function save(next, label){
+    if (readOnly || saving) return;
+    if (!artifact) { msg = 'No se puede guardar desde esta vista.'; render(); return; }
+    saving = true; msg = label || 'Guardando…'; render();
+    artifact.publish(buildPage(next)).catch(function(err){
+      saving = false;
+      var code = err && err.code;
+      if (code === 'conflict') { msg = 'Había una versión más reciente; recargando.'; }
+      else if (code === 'not_writer' || code === 'not_granted' || code === 'not_declared' || code === 'consent_required' || code === 'capability_disabled' || code === 'capability_removed') {
+        readOnly = true; msg = 'Esta vista es de solo lectura.';
+      } else if (code === 'rate_limited') { msg = 'Demasiados cambios seguidos. Espera unos segundos y repite.'; }
+      else { msg = 'No se pudo guardar. Inténtalo de nuevo.'; }
+      render();
+    });
+  }
+
+  function countBy(){
+    var c = games.filter(function(g){ return g.confirmed; }).length;
+    return games.length + (games.length === 1 ? ' juego' : ' juegos') + ', ' + c + (c === 1 ? ' confirmado' : ' confirmados');
+  }
+
+  function shotsHTML(g){
+    var imgs = g.images || [];
+    if (!imgs.length) return '';
+    return '<div class="shots">' + imgs.map(function(id){
+      var src = '/_blob/' + encodeURIComponent(id);
+      return '<figure class="shot"><button class="view" data-act="zoom" data-src="' + esc(src) + '" aria-label="Ampliar imagen de ' + esc(g.name) + '"><img src="' + esc(src) + '" alt="' + esc(g.name) + '" loading="lazy"></button>' +
+        (assets && !readOnly ? '<button class="rm danger" data-act="rmimg" data-id="' + esc(g.id) + '" data-img="' + esc(id) + '"' + (saving?' disabled':'') + ' aria-label="Quitar imagen">' + (armedDelete === 'img:' + id ? '¿Quitar?' : '×') + '</button>' : '') +
+        '</figure>';
+    }).join('') + '</div>';
+  }
+
+  function gameHTML(g){
+    var link = safeLink(g.link);
+    var meta = [g.platform, g.year, g.dev].filter(Boolean).map(esc).join('  /  ');
+    var del = armedDelete === g.id;
+    return '<article class="game">' +
+      '<div class="row"><h3 class="name">' + esc(g.name) + '</h3>' +
+      '<span class="meta">' + meta + '</span>' +
+      '<span class="state ' + (g.confirmed ? 'ok' : 'pend') + '">' + (g.confirmed ? '[confirmado]' : '[por confirmar]') + '</span></div>' +
+      (g.note ? '<p class="note">' + esc(g.note) + '</p>' : '') +
+      (link ? '<a class="link" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(link.replace(/^https?:\/\//,'')) + '</a>' : '') +
+      shotsHTML(g) +
+      '<div class="actions">' +
+        (assets && !readOnly ? '<button data-act="addimg" data-id="' + esc(g.id) + '"' + (saving||uploading?' disabled':'') + '>' + (uploading === g.id ? 'Subiendo…' : 'Añadir imagen') + '</button>' : '') +
+        '<button data-act="toggle" data-id="' + esc(g.id) + '"' + (readOnly||saving?' disabled':'') + '>' + (g.confirmed ? 'Marcar por confirmar' : 'Marcar confirmado') + '</button>' +
+        '<button data-act="edit" data-id="' + esc(g.id) + '"' + (readOnly||saving?' disabled':'') + '>Editar</button>' +
+        '<button class="danger" data-act="del" data-id="' + esc(g.id) + '"' + (readOnly||saving?' disabled':'') + '>' + (del ? 'Pulsa otra vez para borrar' : 'Borrar') + '</button>' +
+      '</div></article>';
+  }
+
+  function formHTML(){
+    var g = editing ? games.filter(function(x){ return x.id === editing; })[0] : null;
+    g = g || {name:'',platform:'PC / DOS',year:'',dev:'',note:'',link:''};
+    var opts = PLATFORMS.map(function(p){ return '<option' + (p === g.platform ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('');
+    var dis = (readOnly || saving) ? ' disabled' : '';
+    return '<section class="add"><h2>' + (editing ? 'Editar juego' : 'Añadir juego') + '</h2>' +
+      '<div class="grid">' +
+        '<div class="full"><label for="f-name">Nombre</label><input id="f-name" value="' + esc(g.name) + '" autocomplete="off"' + dis + '></div>' +
+        '<div><label for="f-plat">Plataforma</label><select id="f-plat"' + dis + '>' + opts + '</select></div>' +
+        '<div><label for="f-year">Año</label><input id="f-year" value="' + esc(g.year) + '" inputmode="numeric" autocomplete="off"' + dis + '></div>' +
+        '<div class="full"><label for="f-dev">Desarrollador</label><input id="f-dev" value="' + esc(g.dev) + '" autocomplete="off"' + dis + '></div>' +
+        '<div class="full"><label for="f-note">Lo que recuerdas</label><input id="f-note" value="' + esc(g.note) + '" autocomplete="off"' + dis + '></div>' +
+        '<div class="full"><label for="f-link">Enlace</label><input id="f-link" value="' + esc(g.link) + '" placeholder="https://archive.org/…" autocomplete="off"' + dis + '></div>' +
+      '</div>' +
+      '<div class="formbtns"><button class="primary" data-act="submit"' + dis + '>' + (editing ? 'Guardar cambios' : 'Añadir juego') + '</button>' +
+      (editing ? '<button data-act="cancel"' + dis + '>Cancelar</button>' : '') + '</div>' +
+      '<p class="msg" role="status">' + esc(msg) + '</p></section>';
+  }
+
+  function groups(items){
+    var order = PLATFORMS.slice(), seen = {};
+    items.forEach(function(g){ if (order.indexOf(g.platform) < 0 && !seen[g.platform]) { seen[g.platform] = 1; order.splice(order.length - 1, 0, g.platform); } });
+    return order.map(function(p){
+      var gs = items.filter(function(g){ return g.platform === p; });
+      if (!gs.length) return '';
+      return '<section class="plat"><h2 class="plat-h">' + esc(p) + ' <span class="plat-n">(' + gs.length + ')</span></h2>' +
+        '<div class="list">' + gs.map(gameHTML).join('') + '</div></section>';
+    }).join('');
+  }
+
+  function render(){
+    var items = sorted();
+    root.innerHTML = '<main>' +
+      '<p class="prompt">C:\\JUEGOS&gt; dir /o:d<span class="cursor" aria-hidden="true"></span></p>' +
+      '<h1>Juegos que recuerdo</h1>' +
+      '<p class="sum">' + esc(countBy()) + '</p>' +
+      (items.length ? groups(items) : '<div class="list"><p class="empty">La lista está vacía. Añade el primer juego abajo.</p></div>') +
+      formHTML() + '</main>' +
+      '<input type="file" id="filepick" class="hidden-file" accept="image/*" multiple>' +
+      (lightbox ? '<div class="lightbox" data-act="close"><img src="' + esc(lightbox) + '" alt=""></div>' : '');
+  }
+
+  function val(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+  root.addEventListener('click', function(e){
+    if (lightbox && e.target.closest('.lightbox')) { lightbox = null; render(); return; }
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    if (act !== 'del' && act !== 'rmimg') armedDelete = null;
+    if (act === 'zoom') { lightbox = b.getAttribute('data-src'); render(); return; }
+    if (act === 'addimg') { pickFor = id; var fp = document.getElementById('filepick'); if (fp) { fp.value = ''; fp.click(); } return; }
+    if (act === 'rmimg') {
+      var imgId = b.getAttribute('data-img');
+      if (armedDelete === 'img:' + imgId) {
+        armedDelete = null;
+        var nextR = games.map(function(g){ return g.id === id ? Object.assign({}, g, {images: (g.images||[]).filter(function(x){ return x !== imgId; })}) : g; });
+        Promise.resolve(assets && assets.delete ? assets.delete(imgId) : null).catch(function(){}).then(function(){ save(nextR, 'Quitando imagen…'); });
+      } else { armedDelete = 'img:' + imgId; render(); }
+      return;
+    }
+    if (act === 'toggle') {
+      save(games.map(function(g){ return g.id === id ? Object.assign({}, g, {confirmed: !g.confirmed}) : g; }));
+    } else if (act === 'edit') {
+      editing = id; msg = ''; render();
+      var n = document.getElementById('f-name'); if (n) { n.focus(); n.scrollIntoView({block:'center'}); }
+    } else if (act === 'cancel') {
+      editing = null; msg = ''; render();
+    } else if (act === 'del') {
+      if (armedDelete === id) { armedDelete = null; save(games.filter(function(g){ return g.id !== id; }), 'Borrando…'); }
+      else { armedDelete = id; render(); }
+    } else if (act === 'submit') {
+      var name = val('f-name');
+      if (!name) { msg = 'Escribe al menos el nombre del juego.'; render(); var f = document.getElementById('f-name'); if (f) f.focus(); return; }
+      var entry = { name:name, platform:val('f-plat') || 'Otra / no sé', year:val('f-year'), dev:val('f-dev'), note:val('f-note'), link:safeLink(val('f-link')) };
+      var next;
+      if (editing) {
+        next = games.map(function(g){ return g.id === editing ? Object.assign({}, g, entry) : g; });
+      } else {
+        entry.id = 'g' + Date.now().toString(36);
+        entry.confirmed = false;
+        next = games.concat([entry]);
+      }
+      save(next);
+    }
+  });
+
+  var pickFor = null;
+  root.addEventListener('change', function(e){
+    if (e.target.id !== 'filepick' || !pickFor || !assets) return;
+    var files = Array.prototype.slice.call(e.target.files || []).filter(function(f){ return /^image\//.test(f.type); });
+    var gid = pickFor; pickFor = null;
+    if (!files.length) return;
+    uploading = gid; msg = 'Subiendo ' + files.length + (files.length === 1 ? ' imagen…' : ' imágenes…'); render();
+    var ids = [];
+    files.reduce(function(p, f){
+      return p.then(function(){ return assets.upload(f).then(function(r){ ids.push(r.id); }); });
+    }, Promise.resolve()).then(function(){
+      uploading = null;
+      save(games.map(function(g){ return g.id === gid ? Object.assign({}, g, {images: (g.images||[]).concat(ids)}) : g; }), 'Guardando imágenes…');
+    }).catch(function(err){
+      var code = err && err.code;
+      uploading = null;
+      if (ids.length) { save(games.map(function(g){ return g.id === gid ? Object.assign({}, g, {images: (g.images||[]).concat(ids)}) : g; }), 'Guardando las imágenes que sí se subieron…'); return; }
+      msg = code === 'too_large' ? 'La imagen es demasiado grande (máximo 20 MB).' :
+            code === 'unsupported_type' ? 'Ese formato de imagen no se admite. Usa PNG, JPG, GIF o WebP.' :
+            code === 'quota_or_state' ? 'No queda espacio para más imágenes en esta lista.' :
+            code === 'rate_limited' ? 'Demasiadas subidas seguidas. Espera unos segundos.' :
+            'No se pudo subir la imagen.';
+      render();
+    });
+  });
+
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && lightbox) { lightbox = null; render(); } });
+
+  root.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+      e.preventDefault();
+      var b = root.querySelector('button[data-act="submit"]'); if (b) b.click();
+    }
+  });
+
+  render();
+
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('assets').then(function(ns){ assets = ns; if (ns) render(); }).catch(function(){});
+    window.claude.use('artifact').then(function(ns){
+      artifact = ns;
+      if (!ns) { readOnly = true; msg = 'Los cambios no se pueden guardar desde esta vista.'; render(); }
+    }).catch(function(){ readOnly = true; render(); });
+  } else {
+    readOnly = true; msg = 'Abre la lista en Claude para poder editarla.'; render();
+  }
+})();
+</script>
+</body>
+</html>
