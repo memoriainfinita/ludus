@@ -34,10 +34,10 @@ Archivo personal de juegos retro recordados, para no olvidarlos. Línea temporal
 **Servidor (`server.mjs`)**
 - Node sin dependencias en `http://127.0.0.1:8286`. Escribe por juego (relee, aplica, reescribe) con copia previa en `.backups/games-<fecha>.js`. API: `POST /api/games`, `PUT|DELETE /api/games/:id`, `POST|DELETE /api/img?game=`. Imágenes quitadas → `.backups/img/`
 - La página recoge cambios externos (p. ej. de Claude) al volver a la pestaña
-- Arranque: ACTA [10] "LUDUS" (ruta fija a `0_draft\LUDUS`; actualizar si el proyecto se mueve)
+- Arranque: ACTA [10] "LUDUS" (ruta fija a `1_in-progress\LUDUS`; actualizar si el proyecto se mueve)
 
 **Repositorio**
-- Git local en `0_draft\LUDUS`, rama `main`, sin remoto. `.gitignore` excluye `.backups/`, `*.tmp`, `demo/*.d.ts` y `demo/files.zip`
+- Git local en `1_in-progress\LUDUS`, rama `main`, sin remoto. `.gitignore` excluye `.backups/`, `*.tmp`, `demo/*.d.ts` y `demo/files.zip`
 - `.backups/` sigue en disco como red de seguridad del servidor, fuera del repo
 
 **Verificación**
@@ -74,3 +74,5 @@ Archivo personal de juegos retro recordados, para no olvidarlos. Línea temporal
 
 - [ ] Probar en Firefox la navegación por teclado y las fuentes nuevas
 - [ ] Búsqueda en archive.org dentro del formulario (aplazada a petición de mykl)
+- [ ] Para publicarla: `LICENSE` (GPL-3.0) y README al canon de `2_finished`, y repo público en `memoriainfinita`
+- [ ] Decidir qué hacer con `img/` (52 carátulas de libretro-thumbnails y Wikipedia, con derechos) y con `fonts/` (créditos en `fonts/CREDITS.md`) antes de publicar
