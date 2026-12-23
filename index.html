@@ -478,7 +478,7 @@ main{padding-top:0}
     else if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers['Content-Type'] = 'application/json'; }
     return fetch(path, opt).then(function(r){
       return r.json().catch(function(){ return {}; }).then(function(j){
-        if (!r.ok) throw new Error(j.error || ('Error ' + r.status));
+        if (!r.ok) { var e = new Error(j.error || ('Error ' + r.status)); e.status = r.status; e.game = j.game; throw e; }
         return j;
       });
     }, function(){ throw new Error('No hay conexión con server.mjs. ¿Sigue arrancado?'); });
@@ -500,7 +500,7 @@ main{padding-top:0}
   }
   function find(id){ return GAMES.filter(function(g){ return g.id === id; })[0]; }
 
-  var state = { q:'', p:'', play:false, view:'list', theme:'cga', open:null, edit:null, draft:null, armed:null, formMsg:'', bar:'', busy:false };
+  var state = { q:'', p:'', play:false, view:'list', theme:'cga', open:null, playing:null, edit:null, draft:null, orig:'', base:null, armed:null, formMsg:'', bar:'', busy:false };
 
   /* ---------- themes ---------- */
   var THEMES = ['cga', 'verde', 'ambar', 'crt', 'cpc', 'win31', 'snes', 'gameboy', 'norton', 'claro', 'oscuro'];
@@ -518,13 +518,15 @@ main{padding-top:0}
     try { localStorage.setItem('ludus.theme', t); } catch(e) {}
   }
 
-  function filtered(){
-    var terms = fold(state.q).split(/\s+/).filter(Boolean);
-    return GAMES.filter(function(g){
-      if (state.p && g.platform !== state.p) return false;
-      if (state.play && !g.archive_id) return false;
-      return terms.every(function(t){ return g._hay.indexOf(t) >= 0; });
-    }).sort(byYear);
+  function matches(g){
+    if (state.p && g.platform !== state.p) return false;
+    if (state.play && !g.archive_id) return false;
+    return fold(state.q).split(/\s+/).filter(Boolean).every(function(t){ return g._hay.indexOf(t) >= 0; });
+  }
+  function filtered(){ return GAMES.filter(matches).sort(byYear); }
+  // what is on screen: a filter never takes away the game being edited or played
+  function shown(){
+    return GAMES.filter(function(g){ return matches(g) || g.id === state.edit || g.id === state.playing; }).sort(byYear);
   }
 
   /* ---------- hash state ---------- */
@@ -626,7 +628,7 @@ main{padding-top:0}
       '</div>' +
       (shots.length ? '<div class="shots">' + shots.map(function(f){ return '<a href="' + esc(imgUrl(f)) + '" target="_blank"><img src="' + esc(imgUrl(f)) + '" alt="" loading="lazy"></a>'; }).join('') + '</div>' : '') +
       '<div class="actions">' +
-        (g.archive_id ? '<button data-play="' + esc(g.id) + '"><span class="k">p</span>Jugar aquí</button>' +
+        (g.archive_id ? (state.playing === g.id ? '' : '<button data-play="' + esc(g.id) + '"><span class="k">p</span>Jugar aquí</button>') +
           '<a href="https://archive.org/details/' + esc(encodeURIComponent(g.archive_id)) + '" target="_blank" rel="noopener">Abrir en archive.org</a>' : '') +
         (video ? '<a href="' + esc(video) + '" target="_blank" rel="noopener"><span class="k">v</span>Ver vídeo</a>' : '') +
         (EDITABLE ? '<button data-edit="' + esc(g.id) + '"><span class="k">e</span>Editar</button>' : '') +
@@ -644,7 +646,7 @@ main{padding-top:0}
 
   function imagesHTML(){
     if (state.edit === 'new') return '<h3>Capturas</h3><p class="g-meta">Guarda el juego para poder añadir capturas.</p>';
-    var g = find(state.edit), dis = state.busy ? ' disabled' : '';
+    var g = find(state.edit) || { images: [] }, dis = state.busy ? ' disabled' : '';
     return '<h3>Capturas</h3>' +
       (g.images.length ? '<div class="imgs">' + g.images.map(function(f, i){
         var armed = state.armed === 'img:' + f;
@@ -729,23 +731,43 @@ main{padding-top:0}
       html += '</div>';
     });
     html += '</div>';
-    $('tl').innerHTML = html;
+    putTimeline(html);
+  }
+
+  // Replaces the timeline without stopping the game being played: an iframe reloads when it
+  // leaves the document, so it is moved to its new place with moveBefore (Firefox 144,
+  // Chrome 133) before the old timeline goes. Without moveBefore it starts again.
+  function putTimeline(html){
+    var tl = $('tl'), live = state.playing && tl.querySelector('.player');
+    if (!live) { state.playing = null; tl.innerHTML = html; return; }
+    var old = Array.prototype.slice.call(tl.childNodes);
+    tl.insertAdjacentHTML('beforeend', html);
+    var slots = tl.querySelectorAll('#game-' + state.playing + ' .player-slot'), slot = slots[slots.length - 1];
+    if (slot && !old.some(function(n){ return n.contains(slot); })) {
+      if (slot.moveBefore) slot.moveBefore(live, null); else slot.appendChild(live);
+    } else state.playing = null;
+    old.forEach(function(n){ n.remove(); });
   }
 
   function render(){
     // re-rendering replaces the DOM: remember which game had keyboard focus
     var ae = document.activeElement;
     var fid = ae && ae.closest && ae.closest('#tl') && ae.getAttribute('data-g');
-    var list = filtered();
-    renderBar(); renderResult(list); renderChips(list); renderTools();
+    // and which field was being written, with its cursor
+    var ff = ae && ae.getAttribute && ae.getAttribute('data-f'), at = ff && [ae.selectionStart, ae.selectionEnd];
+    var list = shown();
+    renderBar(); renderResult(filtered()); renderChips(list); renderTools();
     $('newslot').innerHTML = state.edit === 'new' ? formHTML() : '';
     renderTimeline(list); writeHash();
     if (fid) focusGame(fid);
+    var field = ff && $('f-' + ff);
+    if (field) { field.focus({preventScroll:true}); field.setSelectionRange(at[0], at[1]); }
   }
 
   function openGame(id, scroll){
+    if (state.edit !== 'new' && !leaveEdit()) return;
     state.open = state.open === id ? null : id;
-    if (state.edit && state.edit !== 'new') stopEdit();
+    state.playing = null;
     render();
     if (scroll && state.open) { var el = $('game-' + id); if (el) el.scrollIntoView({block:'start', behavior:'smooth'}); }
   }
@@ -781,7 +803,7 @@ main{padding-top:0}
 
   function play(id){
     var g = find(id); if (!g || !g.archive_id) return;
-    if (state.open !== id) { if (state.edit && state.edit !== 'new') stopEdit(); state.open = id; render(); }
+    if (state.open !== id) { openGame(id, false); if (state.open !== id) return; }
     var b = document.querySelector('#game-' + id + ' [data-play]'); if (b) b.click();
     var el = $('game-' + id); if (el) el.scrollIntoView({block:'start', behavior:'smooth'});
   }
@@ -792,6 +814,7 @@ main{padding-top:0}
   }
 
   function randomGame(){
+    if (state.edit !== 'new' && !leaveEdit()) return;
     var pool = filtered(); if (!pool.length) pool = GAMES;
     var g = pool[Math.floor(Math.random() * pool.length)];
     state.open = null; openGame(g.id, true); focusGame(g.id);
@@ -805,17 +828,37 @@ main{padding-top:0}
   }
 
   /* ---------- editing ---------- */
+  // a game as the form writes it: everything text
+  function draftOf(g){
+    return { name:g.name, aka:g.aka.join(', '), platform:g.platform, year:g.year == null ? '' : String(g.year),
+      dev:g.dev, note:g.note, archive_id:g.archive_id, video:g.video };
+  }
+
   function startEdit(id){
+    if (state.edit === id || !leaveEdit()) return;
     var g = id === 'new' ? clean({id:'', platform:''}) : find(id);
     state.edit = id; state.armed = null; state.formMsg = '';
-    state.draft = { name:g.name, aka:g.aka.join(', '), platform:g.platform, year:g.year == null ? '' : String(g.year),
-      dev:g.dev, note:g.note, archive_id:g.archive_id, video:g.video };
-    if (id === 'new') state.open = null;
+    state.draft = draftOf(g);
+    state.orig = JSON.stringify(state.draft); state.base = clean(g);
+    state.open = id === 'new' ? null : id; state.playing = null;
     render();
     var f = $('f-name'); if (f) { f.focus(); f.scrollIntoView({block:'center'}); }
   }
 
-  function stopEdit(){ state.edit = null; state.draft = null; state.armed = null; state.formMsg = ''; }
+  function stopEdit(){ state.edit = null; state.draft = null; state.armed = null; state.formMsg = ''; state.base = null; }
+  function dirty(){ return !!state.edit && JSON.stringify(state.draft) !== state.orig; }
+
+  // Closes the form. With changes in it, only the second time in a row; returns whether it closed
+  function leaveEdit(){
+    if (!state.edit) return true;
+    if (state.busy) return false;
+    if (dirty() && state.armed !== 'leave') {
+      state.armed = 'leave'; state.formMsg = 'Hay cambios sin guardar. Repítelo para descartarlos, o pulsa Guardar.';
+      render(); $('form').querySelector('.form-msg').scrollIntoView({block:'nearest'});
+      return false;
+    }
+    stopEdit(); return true;
+  }
 
   function archiveId(v){
     v = String(v || '').trim(); if (!v) return '';
@@ -828,20 +871,43 @@ main{padding-top:0}
     return p.then(function(r){ state.busy = false; return r; }, function(e){ state.busy = false; state.formMsg = e.message; render(); throw e; });
   }
 
+  // The game changed on disk while it was being edited (by Claude, for example). What only
+  // changed there is taken; returns the fields changed on both sides, where one has to win
+  function takeOutside(now){
+    var was = draftOf(state.base), out = draftOf(now), d = state.draft, clash = [];
+    FIELDS.forEach(function(f){
+      var k = f[0];
+      if (out[k] === was[k] || out[k] === d[k]) return;
+      if (d[k] === was[k]) d[k] = out[k]; else clash.push(f[1] + ': «' + (out[k] || 'vacío') + '»');
+    });
+    state.base = clean(now);
+    return clash;
+  }
+
   function saveEdit(){
     if (state.busy) return;
     var d = state.draft;
     if (!d.name.trim()) { state.formMsg = 'Escribe al menos el nombre.'; render(); var f = $('f-name'); if (f) f.focus(); return; }
     if (d.video.trim() && !safeUrl(d.video)) { state.formMsg = 'El vídeo tiene que ser una URL que empiece por http.'; render(); return; }
+    if (!/^(\d{4})?$/.test(d.year.trim())) { state.formMsg = 'El año tiene que ser un número de cuatro cifras, o quedar vacío. Si es aproximado, dilo en la nota.'; render(); return; }
     var body = {
       name: d.name, platform: d.platform, year: d.year, dev: d.dev, note: d.note, video: d.video,
       aka: d.aka.split(',').map(function(s){ return s.trim(); }).filter(Boolean), archive_id: archiveId(d.archive_id)
     };
     var isNew = state.edit === 'new';
+    if (!isNew) body.base = state.base;
     busy(isNew ? api('POST', '/api/games', body) : api('PUT', '/api/games/' + encodeURIComponent(state.edit), body)).then(function(r){
-      setGames(r.games); stopEdit(); state.open = r.game.id; render();
+      setGames(r.games); stopEdit(); state.open = r.game.id;
+      if (!matches(find(r.game.id))) resetFilters(); // or it would look as if it had not been saved
+      render();
       var el = $('game-' + r.game.id); if (el) el.scrollIntoView({block:'start', behavior:'smooth'});
-    }, function(){});
+    }, function(e){
+      if (e.status !== 409 || !e.game) return;
+      var clash = takeOutside(e.game);
+      if (!clash.length) { saveEdit(); return; }
+      state.formMsg = 'Este juego ha cambiado fuera mientras lo editabas. Ahora tiene ' + clash.join('; ') + '. Guarda otra vez para quedarte con lo tuyo.';
+      render();
+    });
   }
 
   function deleteGame(){
@@ -852,9 +918,12 @@ main{padding-top:0}
     }, function(){});
   }
 
+  var IMG_MAX = 20e6; // also in server.mjs
   function uploadFiles(files){
     files = Array.prototype.filter.call(files || [], function(f){ return /^image\/(png|jpeg|gif|webp)$/.test(f.type); });
     if (!files.length || state.busy) { if (!files.length) { state.formMsg = 'Solo PNG, JPG, GIF o WebP.'; render(); } return; }
+    var big = files.filter(function(f){ return f.size > IMG_MAX; })[0];
+    if (big) { state.formMsg = '«' + big.name + '» pesa ' + Math.ceil(big.size / 1e6) + ' MB y el máximo son ' + IMG_MAX / 1e6 + ' MB.'; render(); return; }
     var id = state.edit;
     busy(files.reduce(function(p, f){
       return p.then(function(){
@@ -903,7 +972,7 @@ main{padding-top:0}
       case 'Escape': if (state.open) { var id = state.open; openGame(id, false); focusGame(id); } break;
       case 'p': if (gid) play(gid); break;
       case 'v': if (gid) { var g = find(gid); if (g && safeUrl(g.video)) window.open(g.video, '_blank', 'noopener'); } break;
-      case 'e': if (gid && EDITABLE) startEdit(gid); break;
+      case 'e': if (gid && EDITABLE) { e.preventDefault(); startEdit(gid); } break; // or the "e" is typed in the form
       case 'g': toggleView(); break;
       case 'u': togglePlayable(); break;
       case 'x': clearFilters(); break;
@@ -930,7 +999,8 @@ main{padding-top:0}
 
   $('bar').addEventListener('click', function(e){ if (e.target.id === 'bar-close') { state.bar = ''; renderBar(); } });
 
-  function clearFilters(){ state.q = ''; state.p = ''; state.play = false; $('q').value = ''; render(); }
+  function resetFilters(){ state.q = ''; state.p = ''; state.play = false; $('q').value = ''; }
+  function clearFilters(){ resetFilters(); render(); }
   function togglePlayable(){ state.play = !state.play; render(); }
   function jumpDecade(d){ var el = $('dec-' + d); if (el) el.scrollIntoView({block:'start', behavior:'smooth'}); }
 
@@ -966,6 +1036,7 @@ main{padding-top:0}
     if ((t = e.target.closest('[data-edit]'))) { startEdit(t.getAttribute('data-edit')); return; }
     if ((t = e.target.closest('[data-play]'))) {
       var g = find(t.getAttribute('data-play'));
+      state.playing = g.id;
       t.closest('.card').querySelector('.player-slot').innerHTML =
         '<div class="player"><iframe src="https://archive.org/embed/' + esc(encodeURIComponent(g.archive_id)) +
         '" allowfullscreen allow="fullscreen; autoplay; gamepad" title="' + esc(g.name) + '"></iframe></div>';
@@ -977,11 +1048,17 @@ main{padding-top:0}
 
   function onFormInput(e){
     var k = e.target.getAttribute('data-f');
-    if (k && state.draft) { state.draft[k] = e.target.value; if (state.armed === 'game') state.armed = null; }
+    if (k && state.draft) { state.draft[k] = e.target.value; if (state.armed === 'game') state.armed = null;
+      if (state.armed === 'leave') { state.armed = null; state.formMsg = ''; $('form').querySelector('.form-msg').textContent = ''; }
+    }
   }
   function onFormKey(e){
     if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.getAttribute('data-f')) { e.preventDefault(); saveEdit(); }
-    if (e.key === 'Escape' && state.edit && !state.busy) { stopEdit(); render(); }
+    if (e.key === 'Escape' && state.edit) {
+      e.stopPropagation(); // or the page would take it as a second Esc and close the card too
+      var id = state.edit;
+      if (leaveEdit()) { render(); if (id !== 'new') focusGame(id); }
+    }
   }
   function onChange(e){ if (e.target.id === 'pick') uploadFiles(e.target.files); }
   function onDrag(e){
@@ -1002,6 +1079,7 @@ main{padding-top:0}
 
   window.addEventListener('hashchange', function(){ if (!state.edit) { readHash(); render(); } });
   window.addEventListener('focus', refresh);
+  window.addEventListener('beforeunload', function(e){ if (dirty()) e.preventDefault(); });
 
   /* ---------- start ---------- */
   setTheme(storedTheme() || 'cga');

@@ -1,6 +1,6 @@
 ---
 created: 2026-09-27
-last_updated: 2026-09-27
+last_updated: 2026-12-23
 ---
 
 # LUDUS — state
@@ -28,11 +28,13 @@ Archivo personal de juegos retro recordados, para no olvidarlos. Línea temporal
 - Estado en el hash: `g`, `q`, `p`, `v`, `j`, `th`
 - 11 temas: CGA (defecto), Monocromo verde, Monocromo ámbar, CRT, Amstrad CPC, Windows 3.1, Super Nintendo, Game Boy, Norton Commander, Moderno claro, Moderno oscuro. Tokens CSS en `[data-theme]` (+ `data-modern` para los dos Moderno). Tema en `localStorage` (`ludus.theme`) y `#th=`. Alias: `plana` → `claro`, `plasma` → `cpc`
 - Fuentes locales en `fonts/` (créditos en `fonts/CREDITS.md` y en la ayuda): IBM CGA/VGA/MDA (int10h), CPC464, W95FA, Early GameBoy, Press Start 2P, VT323. Tamaños en px múltiplos de la rejilla de cada fuente
+- Editar: con cambios sin guardar, salir (Esc, otro juego, azar) pide repetirlo; cerrar la pestaña también avisa. El juego que se edita o se juega no lo oculta ningún filtro, y la partida sigue al buscar, filtrar o cambiar de vista (`moveBefore`, Firefox 144 o posterior). El año es de cuatro cifras o vacío
 - Teclado: flechas / `j` `k`, Enter, Esc, `p` jugar, `v` vídeo, `e` editar, `/` buscar, `g` vista, `u` jugables, `x` limpiar, `r` azar, `t` tema, `0`–`9` plataformas, `?` ayuda. Norton Commander añade barra de teclas clicable
 - Sin servidor (`file://`): solo lectura
 
 **Servidor (`server.mjs`)**
-- Node sin dependencias en `http://127.0.0.1:8286`. Escribe por juego (relee, aplica, reescribe) con copia previa en `.backups/games-<fecha>.js`. API: `POST /api/games`, `PUT|DELETE /api/games/:id`, `POST|DELETE /api/img?game=`. Imágenes quitadas → `.backups/img/`
+- Node sin dependencias en `http://127.0.0.1:8286`. Escribe por juego (relee, aplica, reescribe) con copia previa en `.backups/games-<fecha>.js`. API: `POST /api/games`, `PUT|DELETE /api/games/:id`, `POST|DELETE /api/img?game=`. Imágenes quitadas, y las de un juego borrado → `.backups/img/`. Hasta 20 MB; `.jfif` se guarda como `.jpg`
+- `PUT` admite `base` (el juego como estaba al empezar a editar): si ha cambiado desde entonces responde 409 con el actual y no escribe. La página lo manda siempre; al guardar toma lo que cambió fuera y pregunta solo si es el mismo campo
 - La página recoge cambios externos (p. ej. de Claude) al volver a la pestaña
 - Arranque: ACTA [10] "LUDUS" (ruta fija a `1_in-progress\LUDUS`; actualizar si el proyecto se mueve)
 
@@ -41,6 +43,8 @@ Archivo personal de juegos retro recordados, para no olvidarlos. Línea temporal
 - `.backups/` sigue en disco como red de seguridad del servidor, fuera del repo
 
 **Verificación**
+- `node --test "test/*.test.mjs"`: 9 pruebas del servidor y 13 de la página en Firefox, sobre una copia temporal con juegos inventados. Las de la página usan el Playwright de nona (o `$PLAYWRIGHT`) y se saltan si no está
+- 2026-12-23: los 88 vídeos y los 70 items de archive.org siguen en línea; Digger, jugado en Firefox, sigue en marcha al buscar y cambiar de vista
 - mykl en Firefox: Jugar aquí (DOS y SNES), añadir juego y arrastrar captura, tema CRT
 - Chrome headless + CDP: edición y API del servidor, teclado, cabecera y filtros, temas y fuentes. Sin errores JS
 
@@ -72,7 +76,6 @@ Archivo personal de juegos retro recordados, para no olvidarlos. Línea temporal
 
 ## TODO
 
-- [ ] Probar en Firefox la navegación por teclado y las fuentes nuevas
 - [ ] Búsqueda en archive.org dentro del formulario (aplazada a petición de mykl)
 - [ ] Para publicarla: `LICENSE` (GPL-3.0) y README al canon de `2_finished`, y repo público en `memoriainfinita`
 - [ ] Decidir qué hacer con `img/` (52 carátulas de libretro-thumbnails y Wikipedia, con derechos) y con `fonts/` (créditos en `fonts/CREDITS.md`) antes de publicar
