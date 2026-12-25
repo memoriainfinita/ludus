@@ -38,10 +38,10 @@ Archivo personal de juegos retro recordados, para no olvidarlos. Línea temporal
 - Node sin dependencias en `http://127.0.0.1:8286`. Escribe por juego (relee, aplica, reescribe) con copia previa en `.backups/games-<fecha>.js`. API: `POST /api/games`, `PUT|DELETE /api/games/:id`, `POST|DELETE /api/img?game=`. Imágenes quitadas, y las de un juego borrado → `.backups/img/`. Hasta 20 MB; `.jfif` se guarda como `.jpg`
 - `PUT` admite `base` (el juego como estaba al empezar a editar): si ha cambiado desde entonces responde 409 con el actual y no escribe. La página lo manda siempre; al guardar toma lo que cambió fuera y pregunta solo si es el mismo campo
 - La página recoge cambios externos (p. ej. de Claude) al volver a la pestaña
-- Arranque: ACTA [10] "LUDUS" (ruta fija a `1_in-progress\LUDUS`; actualizar si el proyecto se mueve)
+- Arranque: ACTA [10] "LUDUS" (ruta fija a `2_finished\LUDUS`; actualizar si el proyecto se mueve)
 
 **Repositorio**
-- Git en `1_in-progress\LUDUS`, rama `main`, repo público. Lo que se edite en local no llega a la web hasta hacer commit y push. `.gitignore` excluye `.backups/`, `*.tmp`, `demo/*.d.ts` y `demo/files.zip`
+- Git en `2_finished\LUDUS`, rama `main`, repo público. Lo que se edite en local no llega a la web hasta hacer commit y push. `.gitignore` excluye `.backups/`, `*.tmp`, `demo/*.d.ts` y `demo/files.zip`
 - `.backups/` sigue en disco como red de seguridad del servidor, fuera del repo
 
 **Verificación**
