@@ -1,6 +1,6 @@
 ---
 created: 2026-09-27
-last_updated: 2026-12-23
+last_updated: 2026-12-25
 ---
 
 # LUDUS — state
@@ -12,6 +12,8 @@ Qué es verdad ahora. Lo que ya pasó vive en `state-history.md`.
 Archivo personal de juegos retro recordados, para no olvidarlos. Línea temporal por año de lanzamiento, búsqueda, portada, vídeo y enlace para jugarlos en Internet Archive.
 
 ## Status
+
+**Fase:** publicado, en `memoriainfinita/ludus` y `https://memoriainfinita.github.io/ludus/` (solo lectura; Pages sirve la raíz de `main`).
 
 **Datos (`games.js`)**
 - 88 juegos, 70 jugables, 88 con vídeo y portada. Campos: id, name, aka, platform, year, dev, note, archive_id, video, images
@@ -39,7 +41,7 @@ Archivo personal de juegos retro recordados, para no olvidarlos. Línea temporal
 - Arranque: ACTA [10] "LUDUS" (ruta fija a `1_in-progress\LUDUS`; actualizar si el proyecto se mueve)
 
 **Repositorio**
-- Git local en `1_in-progress\LUDUS`, rama `main`, sin remoto. `.gitignore` excluye `.backups/`, `*.tmp`, `demo/*.d.ts` y `demo/files.zip`
+- Git en `1_in-progress\LUDUS`, rama `main`, repo público. Lo que se edite en local no llega a la web hasta hacer commit y push. `.gitignore` excluye `.backups/`, `*.tmp`, `demo/*.d.ts` y `demo/files.zip`
 - `.backups/` sigue en disco como red de seguridad del servidor, fuera del repo
 
 **Verificación**
@@ -73,9 +75,8 @@ Archivo personal de juegos retro recordados, para no olvidarlos. Línea temporal
 - Todo navegable con teclado
 - Vídeos: gameplay o longplay de la versión jugada
 - Sin estado confirmado / por confirmar
+- Las carátulas se publican con el repo, decidido por mykl el 2026-12-25; el README avisa de que no las cubre la licencia
 
 ## TODO
 
 - [ ] Búsqueda en archive.org dentro del formulario (aplazada a petición de mykl)
-- [ ] Para publicarla: `LICENSE` (GPL-3.0) y README al canon de `2_finished`, y repo público en `memoriainfinita`
-- [ ] Decidir qué hacer con `img/` (52 carátulas de libretro-thumbnails y Wikipedia, con derechos) y con `fonts/` (créditos en `fonts/CREDITS.md`) antes de publicar
